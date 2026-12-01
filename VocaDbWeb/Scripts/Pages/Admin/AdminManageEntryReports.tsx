@@ -107,48 +107,50 @@ const AdminViewEntryReports = observer((): React.ReactElement => {
 					</SafeAnchor>
 				</li>
 			</ul>
-			<table className="table table-striped">
-				<thead>
-					<tr>
-						<th>Time{/* LOC */}</th>
-						<th>Author{/* LOC */}</th>
-						<th>Entry{/* LOC */}</th>
-						<th>Type{/* LOC */}</th>
-						<th>Notes{/* LOC */}</th>
-						{status === ReportStatus.Open && (
-							<>
-								<th>Actions{/* LOC */}</th>
-							</>
-						)}
-						{status === ReportStatus.Closed && (
-							<>
-								<th>Closed by{/* LOC */}</th>
-								<th>Closed at{/* LOC */}</th>
-							</>
-						)}
-					</tr>
-				</thead>
-				<tbody>
-					{entryReports.map((entryReport, index) => (
-						<AdminViewEntryReport
-							key={index}
-							entryReport={entryReport}
-							onReportDelete={(rep): void => {
-								adminRepo
-									.deleteEntryReport({
-										id: rep.id,
-									})
-									.then(() => {
-										setEntryReports(
-											entryReports.filter((r) => r.id !== rep.id),
-										);
-									});
-							}}
-							status={status}
-						/>
-					))}
-				</tbody>
-			</table>
+			<div className="entry-reports-table">
+				<table className="table table-striped">
+					<thead>
+						<tr>
+							<th>Time{/* LOC */}</th>
+							<th>Author{/* LOC */}</th>
+							<th>Entry{/* LOC */}</th>
+							<th>Type{/* LOC */}</th>
+							<th>Notes{/* LOC */}</th>
+							{status === ReportStatus.Open && (
+								<>
+									<th>Actions{/* LOC */}</th>
+								</>
+							)}
+							{status === ReportStatus.Closed && (
+								<>
+									<th>Closed by{/* LOC */}</th>
+									<th>Closed at{/* LOC */}</th>
+								</>
+							)}
+						</tr>
+					</thead>
+					<tbody>
+						{entryReports.map((entryReport, index) => (
+							<AdminViewEntryReport
+								key={index}
+								entryReport={entryReport}
+								onReportDelete={(rep): void => {
+									adminRepo
+										.deleteEntryReport({
+											id: rep.id,
+										})
+										.then(() => {
+											setEntryReports(
+												entryReports.filter((r) => r.id !== rep.id),
+											);
+										});
+								}}
+								status={status}
+							/>
+						))}
+					</tbody>
+				</table>
+			</div>
 		</Layout>
 	);
 });
