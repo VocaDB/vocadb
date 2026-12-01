@@ -204,6 +204,51 @@ public class EventQueriesTests
 		await CallUpdate(contract);
 	}
 
+	private (Artist active, Artist deleted) AddActiveAndDeletedArtists(ReleaseEvent releaseEvent)
+	{
+		var active = _repository.Save(CreateEntry.Artist(ArtistType.Producer, name: "Active artist"));
+		var deleted = _repository.Save(CreateEntry.Artist(ArtistType.Producer, name: "Deleted artist"));
+		deleted.Deleted = true;
+		foreach (var artist in new[] { active, deleted })
+		{
+			releaseEvent.AllArtists.Add(_repository.Save(new ArtistForEvent(releaseEvent, artist)));
+		}
+		return (active, deleted);
+	}
+
+	[TestMethod]
+	public void GetDetails_DeletedArtistIsHidden()
+	{
+		var (active, _) = AddActiveAndDeletedArtists(_existingEvent);
+
+		var result = _queries.GetDetails(_existingEvent.Id);
+
+		result.Artists.Should().ContainSingle()
+			.Which.Artist!.Id.Should().Be(active.Id);
+	}
+
+	[TestMethod]
+	public void ForEditContract_DeletedArtistIsHidden()
+	{
+		var (active, _) = AddActiveAndDeletedArtists(_existingEvent);
+
+		var contract = Contract(_existingEvent);
+
+		contract.Artists.Should().ContainSingle()
+			.Which.Artist!.Id.Should().Be(active.Id);
+	}
+
+	[TestMethod]
+	public async Task Update_Artists_RemoveDeleted()
+	{
+		var (active, _) = AddActiveAndDeletedArtists(_existingEvent);
+
+		var result = await CallUpdate(Contract(_existingEvent));
+
+		result.AllArtists.Should().ContainSingle()
+			.Which.Artist.Id.Should().Be(active.Id);
+	}
+
 	[TestMethod]
 	public void Delete()
 	{
