@@ -19,6 +19,7 @@ const UtaiteDB = React.lazy(() => import('./styles/utaiteDb'));
 const TetoDB = React.lazy(() => import('./styles/tetoDb'));
 const Pride = React.lazy(() => import('./styles/pride'));
 const DarkAngel = React.lazy(() => import('./styles/darkAngel'));
+const SnowMiku = React.lazy(() => import('./styles/snowMiku'));
 
 const AppContainer = (): React.ReactElement => {
 	const vdb = useVdb();
@@ -42,6 +43,9 @@ const AppContainer = (): React.ReactElement => {
 				<AboutDisclaimer />
 			</div>
 			<React.Suspense fallback={null}>
+				{/* Default theme: only when no other theme is selected, and not on TouhouDB or UtaiteDB. */}
+				{!vdb.values.loggedUser?.stylesheet &&
+					!/touhou|utaite/i.test(vdb.values.siteName) && <SnowMiku />}
 				{vdb.values.loggedUser?.stylesheet && (
 					<>
 						{vdb.values.loggedUser?.stylesheet
