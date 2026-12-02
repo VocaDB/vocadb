@@ -29,8 +29,8 @@ const themeCredits: Record<string, BackgroundCredit> = {
 };
 
 const defaultCredit: BackgroundCredit = {
-	artistName: 'みゆ',
-	artistUrl: 'https://web.archive.org/web/20190410191107/https://piapro.jp/t/nire',
+	artistName: '火神レオ',
+	artistUrl: 'https://www.pixiv.net/en/users/1317369',
 };
 
 export function getBackgroundCredit(values: GlobalValues): BackgroundCredit {
