@@ -17,6 +17,7 @@ const UserMySettings = React.lazy(() => import('./UserMySettings'));
 const UserRequestVerification = React.lazy(
 	() => import('./UserRequestVerification'),
 );
+const UserResetPassword = React.lazy(() => import('./UserResetPassword'));
 
 const UserDetailsNavigate = (): React.ReactElement => {
 	const { id } = useParams();
@@ -61,6 +62,7 @@ const UserRoutes = (): React.ReactElement => {
 			<Route path="Messages" element={<UserMessages />} />
 			<Route path="MySettings" element={<UserMySettings />} />
 			<Route path="RequestVerification" element={<UserRequestVerification />} />
+			<Route path="ResetPassword/:requestId" element={<UserResetPassword />} />
 			<Route path="*" element={<ErrorNotFound />} />
 		</Routes>
 	);
