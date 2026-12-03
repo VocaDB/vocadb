@@ -30,7 +30,6 @@ using VocaDb.Model.Service.Translations;
 using VocaDb.Model.Service.VideoServices;
 using VocaDb.Model.Utils;
 using VocaDb.Model.Utils.Config;
-using VocaDb.ReMikus;
 using VocaDb.Web.Code;
 using VocaDb.Web.Code.Markdown;
 using VocaDb.Web.Code.Security;
@@ -121,8 +120,6 @@ public class Startup
 				options.Cookie.Domain = Configuration["CookieDomain"];
 				options.Cookie.SameSite = SameSiteMode.Lax;
 			});
-
-		services.AddLaravelMix();
 
 		services.AddCors(options =>
 		{
