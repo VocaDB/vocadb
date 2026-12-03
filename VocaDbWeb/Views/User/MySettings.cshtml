@@ -22,9 +22,7 @@
     
 	@Html.HiddenFor(m => m.Id)
     @Html.HiddenFor(m => m.HasPassword)
-    @Html.HiddenFor(m => m.HasTwitterToken)
     @Html.HiddenFor(m => m.AccessKey)
-    @Html.HiddenFor(m => m.TwitterName)
 	@Html.HiddenFor(m => m.CanChangeName)
 
 	<partial name="Partials/Shared/_SaveBtn" />
@@ -269,22 +267,6 @@
 				@Model.AccessKey
 				<a asp-action="ResetAccesskey" asp-controller="User" onclick="@("return confirm(\"" + R.MySettingsStrings.ReallyReset + "\");")" class="@("textLink refreshLink")">@(R.MySettingsStrings.Reset)</a>				
             </div>
-
-			<div class="editor-label">
-				Twitter
-			</div>
-			<div class="editor-field">
-				@if (Model.HasTwitterToken) {
-                    @Model.TwitterName
-					
-					if (Model.HasPassword) {
-						@:&nbsp;
-						<a asp-action="DisconnectTwitter" class="@("textLink removeLink")">@("Disconnect")</a>
-					}
-					
-                }
-            </div>
-
 		</div>
 	</div>
 	
