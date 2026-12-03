@@ -1236,5 +1236,37 @@ public class UserApiController : ApiController
 		}
 	}
 
+	[HttpGet("reset-password/{requestId:guid}")]
+	[EnableCors(AuthenticationConstants.AuthenticatedCorsApiPolicy)]
+	[OriginHeaderCheck]
+	[ApiExplorerSettings(IgnoreApi = true)]
+	public ActionResult CheckPasswordResetRequest(Guid requestId)
+	{
+		return _queries.CheckPasswordResetRequest(requestId) ? NoContent() : NotFound();
+	}
+
+	[HttpPost("reset-password")]
+	[RestrictBannedIP]
+	[EnableCors(AuthenticationConstants.AuthenticatedCorsApiPolicy)]
+	[OriginHeaderCheck]
+	[ApiExplorerSettings(IgnoreApi = true)]
+	public async Task<ActionResult> ResetPassword(ResetPassword model)
+	{
+		if (!ModelState.IsValid)
+		{
+			return ValidationProblem(ModelState);
+		}
+
+		var user = _queries.ResetPassword(model.RequestId, model.NewPass);
+
+		if (user is null)
+		{
+			return NotFound();
+		}
+
+		await UserController.SetAuthCookieAsync(HttpContext, user.Name, createPersistentCookie: false);
+		return NoContent();
+	}
+
 #nullable disable
 }
