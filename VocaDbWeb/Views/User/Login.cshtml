@@ -51,8 +51,3 @@
 
 @Res.ForgotPassword <a asp-action="ForgotPassword">@(Res.ResetPass)</a>@ViewRes.SharedStrings.Period<br />
 
-<br />
-<hr />
-<a href="@Url.Action("LoginTwitter", new { returnUrl = Model.ReturnUrl })">
-	<img src="@Url.Content("~/Content/Sign-in-with-Twitter-darker.png")" alt="@Res.LoginWithTwitter" />
-</a>

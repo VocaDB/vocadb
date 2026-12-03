@@ -132,7 +132,6 @@ public class MySettingsModel : IEntryImageInformation
 		EmailOptions = user.EmailOptions;
 		EmailVerified = user.EmailVerified;
 		HasPassword = user.HasPassword;
-		HasTwitterToken = user.HasTwitterToken;
 		Id = user.Id;
 		InterfaceLanguageSelection = user.Language;
 		Location = user.Location;
@@ -143,7 +142,6 @@ public class MySettingsModel : IEntryImageInformation
 		PublicRatings = user.PublicRatings;
 		ShowChatbox = user.ShowChatbox;
 		Stylesheet = user.Stylesheet;
-		TwitterName = user.TwitterName;
 		Username = user.Name;
 		UnreadNotificationsToKeep = user.UnreadNotificationsToKeep;
 		WebLinks = user.WebLinks.Select(w => new WebLinkDisplay(w)).ToArray();
@@ -179,8 +177,6 @@ public class MySettingsModel : IEntryImageInformation
 	public UserEmailOptions EmailOptions { get; set; }
 
 	public bool HasPassword { get; set; }
-
-	public bool HasTwitterToken { get; set; }
 
 	[Display(Name = "Interface language")]
 	public string InterfaceLanguageSelection { get; set; }
@@ -235,8 +231,6 @@ public class MySettingsModel : IEntryImageInformation
 	public string NewPassAgain { get; set; }
 
 	public string Stylesheet { get; set; }
-
-	public string TwitterName { get; set; }
 
 	[Range(1, 390)]
 	public int UnreadNotificationsToKeep { get; set; }
