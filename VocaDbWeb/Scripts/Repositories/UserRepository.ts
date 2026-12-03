@@ -1002,6 +1002,29 @@ export class UserRepository implements ICommentRepository {
 			},
 		);
 	};
+
+	checkPasswordResetRequest = ({
+		requestId,
+	}: {
+		requestId: string;
+	}): Promise<void> => {
+		return this.httpClient.get<void>(
+			this.urlMapper.mapRelative(`/api/users/reset-password/${requestId}`),
+		);
+	};
+
+	resetPassword = ({
+		newPass,
+		requestId,
+	}: {
+		newPass: string;
+		requestId: string;
+	}): Promise<void> => {
+		return this.httpClient.post<void>(
+			this.urlMapper.mapRelative('/api/users/reset-password'),
+			{ newPass: newPass, requestId: requestId },
+		);
+	};
 }
 
 export const userRepo = new UserRepository(httpClient, urlMapper);
