@@ -550,14 +550,89 @@ public class UserQueriesTests
 	}
 
 	[TestMethod]
+	public void CheckPasswordResetRequest()
+	{
+		_data.CheckPasswordResetRequest(_request.Id).Should().BeTrue();
+	}
+
+	[TestMethod]
+	public void CheckPasswordResetRequest_NotFound()
+	{
+		_data.CheckPasswordResetRequest(Guid.NewGuid()).Should().BeFalse();
+	}
+
+	[TestMethod]
+	public void CheckPasswordResetRequest_Expired()
+	{
+		_request.Created = DateTime.Now - PasswordResetRequest.ExpirationTime - TimeSpan.FromMinutes(1);
+
+		_data.CheckPasswordResetRequest(_request.Id).Should().BeFalse();
+	}
+
+	[TestMethod]
 	public void ResetPassword()
 	{
-		_data.ResetPassword(_request.Id, "123");
+		var result = _data.ResetPassword(_request.Id, "123");
 
 		var hashed = PasswordHashAlgorithms.Default.HashPassword("123", _request.User.Salt, _request.User.NameLC);
 
+		result.Should().NotBeNull();
+		result.Name.Should().Be(_userWithEmail.Name);
 		_userWithEmail.Password.Should().Be(hashed, "Hashed password");
 		_repository.List<PasswordResetRequest>().Count.Should().Be(0, "Number of requests");
+	}
+
+	[TestMethod]
+	public void ResetPassword_NotFound()
+	{
+		var oldPassword = _userWithEmail.Password;
+
+		_data.ResetPassword(Guid.NewGuid(), "123").Should().BeNull();
+
+		_userWithEmail.Password.Should().Be(oldPassword, "Password is not changed");
+	}
+
+	[TestMethod]
+	public void ResetPassword_Expired()
+	{
+		var oldPassword = _userWithEmail.Password;
+		_request.Created = DateTime.Now - PasswordResetRequest.ExpirationTime - TimeSpan.FromMinutes(1);
+
+		_data.ResetPassword(_request.Id, "123").Should().BeNull();
+
+		_userWithEmail.Password.Should().Be(oldPassword, "Password is not changed");
+	}
+
+	[TestMethod]
+	public void ResetPassword_Disabled()
+	{
+		var oldPassword = _userWithEmail.Password;
+		_userWithEmail.Active = false;
+
+		_data.CheckPasswordResetRequest(_request.Id).Should().BeFalse();
+		_data.ResetPassword(_request.Id, "123").Should().BeNull();
+
+		_userWithEmail.Password.Should().Be(oldPassword, "Password is not changed");
+	}
+
+	[TestMethod]
+	public void ResetPassword_EmailChanged()
+	{
+		var oldPassword = _userWithEmail.Password;
+		_userWithEmail.Email = "changed@vocadb.net";
+
+		_data.CheckPasswordResetRequest(_request.Id).Should().BeFalse();
+		_data.ResetPassword(_request.Id, "123").Should().BeNull();
+
+		_userWithEmail.Password.Should().Be(oldPassword, "Password is not changed");
+	}
+
+	[TestMethod]
+	public void ResetPassword_UsedTwice()
+	{
+		_data.ResetPassword(_request.Id, "123").Should().NotBeNull();
+
+		_data.ResetPassword(_request.Id, "456").Should().BeNull();
 	}
 
 	[TestMethod]

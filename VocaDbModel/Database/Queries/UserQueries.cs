@@ -686,11 +686,24 @@ public class UserQueries : QueriesBase<IUserRepository, User>
 	}
 #nullable disable
 
+	/// <summary>
+	/// A reset request can be used while it has not expired, the user is still active
+	/// and the user's email is still the one the request was sent to.
+	/// </summary>
+	private static bool CanResetPassword(PasswordResetRequest request)
+	{
+		return request.IsValid
+			&& request.User.Active
+			&& string.Equals(request.User.Email, request.Email, StringComparison.OrdinalIgnoreCase);
+	}
+
 	public bool CheckPasswordResetRequest(Guid requestId)
 	{
-		var cutoff = DateTime.Now - PasswordResetRequest.ExpirationTime;
-
-		return _repository.HandleQuery(ctx => ctx.OfType<PasswordResetRequest>().Query().Any(r => r.Id == requestId && r.Created >= cutoff));
+		return _repository.HandleQuery(ctx =>
+		{
+			var request = ctx.OfType<PasswordResetRequest>().Get(requestId);
+			return request != null && CanResetPassword(request);
+		});
 	}
 
 	public CommentForApiContract CreateComment(int userId, string message)
@@ -1546,7 +1559,11 @@ public class UserQueries : QueriesBase<IUserRepository, User>
 		});
 	}
 
-	public ServerOnlyUserContract ResetPassword(Guid requestId, string password)
+	/// <summary>
+	/// Sets a new password using a password reset request.
+	/// </summary>
+	/// <returns>The user, or null if the request does not exist, has expired or can no longer be used.</returns>
+	public ServerOnlyUserContract? ResetPassword(Guid requestId, string password)
 	{
 		ParamIs.NotNullOrEmpty(() => password);
 
@@ -1554,12 +1571,12 @@ public class UserQueries : QueriesBase<IUserRepository, User>
 		{
 			ctx.AuditLogger.SysLog($"resetting password with ID {CryptoHelper.HashSHA1(requestId.ToString())}");
 
-			var request = ctx.OfType<PasswordResetRequest>().Load(requestId);
+			var request = ctx.OfType<PasswordResetRequest>().Get(requestId);
 
-			if (!request.IsValid)
+			if (request == null || !CanResetPassword(request))
 			{
-				ctx.AuditLogger.SysLog("request has expired");
-				throw new RequestNotValidException("Request has expired");
+				ctx.AuditLogger.SysLog("request not found, expired or no longer valid");
+				return null;
 			}
 
 			var user = request.User;

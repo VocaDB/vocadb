@@ -451,40 +451,9 @@ public class UserController : ControllerBase
 
 	public ActionResult ResetPassword(Guid? id)
 	{
-		var idVal = id ?? Guid.Empty;
-		var model = new ResetPassword();
+		PageProperties.Title = ViewRes.User.ForgotPasswordStrings.RequestPasswordReset;
 
-		if (!Data.CheckPasswordResetRequest(idVal))
-		{
-			ModelState.AddModelError("", "Request ID is invalid. It might have been used already.");
-		}
-		else
-		{
-			model.RequestId = idVal;
-		}
-
-		return View(model);
-	}
-
-	[HttpPost]
-	public async Task<ActionResult> ResetPassword(ResetPassword model)
-	{
-		if (!Data.CheckPasswordResetRequest(model.RequestId))
-		{
-			ModelState.AddModelError("", "Request ID is invalid. It might have been used already.");
-		}
-
-		if (!ModelState.IsValid)
-		{
-			return View(new ResetPassword());
-		}
-
-		var user = Data.ResetPassword(model.RequestId, model.NewPass);
-		await SetAuthCookieAsync(user.Name, createPersistentCookie: false);
-
-		TempData.SetStatusMessage("Password reset successfully!");
-
-		return RedirectToAction("Index", "Home");
+		return ReactIndex.File(PageProperties);
 	}
 
 	[HttpPost]
