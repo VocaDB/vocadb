@@ -1,9 +1,7 @@
 using System.Runtime.Caching;
-using System.Security.Claims;
 using AspNetCore.CacheOutput.InMemory.Extensions;
 using Autofac;
 using Microsoft.AspNetCore.Authentication.Cookies;
-using Microsoft.AspNetCore.Authentication.Twitter;
 using Microsoft.AspNetCore.Mvc.Formatters;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
@@ -88,32 +86,8 @@ public class Startup
 		// Code from: https://stackoverflow.com/questions/36452468/swagger-ui-web-api-documentation-present-enums-as-strings/55541764#55541764
 		services.AddSwaggerGenNewtonsoftSupport();
 
-		// Code from: https://blogs.lessthandot.com/index.php/webdev/serverprogramming/aspnet/adding-twitter-authentication-to-an-asp-net-core-2-site-w-cosmos-db/
 		services
 			.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
-			.AddCookie(AuthenticationConstants.ExternalCookie)
-			.AddTwitter(options =>
-			{
-				options.SignInScheme = AuthenticationConstants.ExternalCookie;
-				options.ConsumerKey = AppConfig.TwitterConsumerKey;
-				options.ConsumerSecret = AppConfig.TwitterConsumerSecret;
-				options.Events = new TwitterEvents
-				{
-					OnCreatingTicket = context =>
-					{
-						// Code from: https://qiita.com/yu_ka1984/items/3b7be513a67019e71984
-						var identity = (ClaimsIdentity)context.Principal.Identity;
-						identity.AddClaim(new Claim(TwitterClaimTypes.AccessToken, context.AccessToken));
-						return Task.CompletedTask;
-					},
-					OnAccessDenied = context =>
-					{
-						context.Response.Redirect("/");
-						context.HandleResponse();
-						return Task.CompletedTask;
-					},
-				};
-			})
 			.AddCookie(options =>
 			{
 				options.LoginPath = new PathString("/User/Login");

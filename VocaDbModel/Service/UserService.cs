@@ -103,24 +103,6 @@ public class UserService : QueriesBase<IUserRepository, User>
 		});
 	}
 
-	public ServerOnlyUserContract CheckTwitterAuthentication(string accessToken, string hostname, string culture)
-	{
-		return HandleTransaction(session =>
-		{
-			var user = session.Query<User>().FirstOrDefault(u => u.Active && u.Options.TwitterOAuthToken == accessToken);
-
-			if (user == null)
-				return null;
-
-			AuditLog($"logged in from {MakeGeoIpToolLink(hostname)} with twitter.", session, user);
-
-			user.UpdateLastLogin(hostname, culture);
-			session.Update(user);
-
-			return new ServerOnlyUserContract(user);
-		});
-	}
-
 	public void DeleteComment(int commentId)
 	{
 		HandleTransaction(session =>

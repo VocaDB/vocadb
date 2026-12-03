@@ -1,10 +1,8 @@
 #nullable disable
 
 using System.Security.Claims;
-using System.Web;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
-using Microsoft.AspNetCore.Authentication.Twitter;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using VocaDb.Model.Database.Queries;
@@ -315,83 +313,6 @@ public class UserController : ControllerBase
 		}
 
 		return View(model);
-	}
-
-	[RestrictBannedIP]
-	public ActionResult LoginTwitter(string returnUrl)
-	{
-		s_log.Info($"{WebHelper.GetRealHost(Request)} login via Twitter");
-
-		var props = new AuthenticationProperties
-		{
-			RedirectUri = $"User/LoginTwitterComplete?returnUrl={HttpUtility.UrlEncode(returnUrl)}",
-		};
-		return Challenge(props, TwitterDefaults.AuthenticationScheme);
-	}
-
-	[RestrictBannedIP]
-	public async Task<ActionResult> LoginTwitterComplete(string returnUrl)
-	{
-		var cookie = await HttpContext.AuthenticateAsync(AuthenticationConstants.ExternalCookie);
-
-		var accessToken = cookie.Principal.FindFirst(TwitterClaimTypes.AccessToken).Value;
-		var culture = WebHelper.GetInterfaceCultureName(Request);
-		var user = Service.CheckTwitterAuthentication(accessToken, Hostname, culture);
-
-		if (user is null)
-		{
-			int.TryParse(cookie.Principal.FindFirst("urn:twitter:userid").Value, out var twitterId);
-			var twitterName = cookie.Principal.FindFirst("urn:twitter:screenname").Value;
-			return View(new RegisterOpenAuthModel(accessToken, twitterName, twitterId, twitterName));
-		}
-
-		await HandleCreateAsync(user);
-
-		await HttpContext.SignOutAsync(AuthenticationConstants.ExternalCookie);
-
-		var targetUrl = !string.IsNullOrEmpty(returnUrl)
-			? VocaUriBuilder.AbsoluteFromUnknown(returnUrl, preserveAbsolute: true)
-			: Url.Action("Index", "Home");
-		return Redirect(targetUrl);
-	}
-
-	[HttpPost]
-	[OriginHeaderCheck]
-	[RestrictBannedIP]
-	public async Task<ActionResult> LoginTwitterComplete(RegisterOpenAuthModel model)
-	{
-		if (!ModelState.IsValid)
-			return View(model);
-
-		try
-		{
-			var user = await Data.CreateTwitter(
-				model.AccessToken,
-				model.UserName,
-				model.Email ?? string.Empty,
-				model.TwitterId,
-				model.TwitterName,
-				Hostname,
-				WebHelper.GetInterfaceCultureName(Request));
-			await SetAuthCookieAsync(user.Name, false);
-
-			return RedirectToAction("Index", "Home");
-		}
-		catch (UserNameAlreadyExistsException)
-		{
-			ModelState.AddModelError("UserName", ViewRes.User.CreateStrings.UsernameTaken);
-			return View(model);
-		}
-		catch (UserEmailAlreadyExistsException)
-		{
-			ModelState.AddModelError("Email", ViewRes.User.CreateStrings.EmailTaken);
-			return View(model);
-		}
-		catch (InvalidEmailFormatException)
-		{
-			ModelState.AddModelError("Email", ViewRes.User.MySettingsStrings.InvalidEmail);
-			return View(model);
-		}
 	}
 
 	[Obsolete]
