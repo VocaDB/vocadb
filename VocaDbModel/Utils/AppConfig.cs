@@ -267,10 +267,6 @@ public static class AppConfig
 	public static string StaticContentHost => Val("StaticContentHost");
 #nullable disable
 
-	public static string TwitterConsumerKey => Val("TwitterConsumerKey");
-
-	public static string TwitterConsumerSecret => Val("TwitterConsumerSecret");
-
 	public static string YoutubeApiKey => Val("YoutubeApiKey");
 
 	public static string VimeoApiKey => Val("VimeoApiKey");

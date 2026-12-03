@@ -357,45 +357,6 @@ public class UserQueriesTests
 	}
 
 	[TestMethod]
-	public async Task CreateTwitter()
-	{
-		var name = "hatsune_miku";
-		var result = await _data.CreateTwitter("auth_token", name, "mikumiku@crypton.jp", 39, "Miku_Crypton", "crypton.jp", "ja-JP");
-
-		result.Should().NotBeNull("Result is not null");
-		result.Name.Should().Be(name, "Name");
-
-		var user = GetUserFromRepo(name);
-		user.Should().NotBeNull("User found in repository");
-		user.Name.Should().Be(name, "Name");
-		user.Email.Should().Be("mikumiku@crypton.jp", "Email");
-		user.GroupId.Should().Be(UserGroupId.Regular, "GroupId");
-		user.Options.LastLoginCulture.CultureCode.Should().Be("ja-JP", "LastLoginCulture");
-
-		user.Options.TwitterOAuthToken.Should().Be("auth_token", "TwitterOAuthToken");
-		user.Options.TwitterId.Should().Be(39, "TwitterId");
-		user.Options.TwitterName.Should().Be("Miku_Crypton", "TwitterName");
-	}
-
-	[TestMethod]
-	public async Task CreateTwitter_NameAlreadyExists()
-	{
-		await Awaiting(() => _data.CreateTwitter("auth_token", "already_exists", "mikumiku@crypton.jp", 39, "Miku_Crypton", "crypton.jp", "ja-JP")).Should().ThrowAsync<UserNameAlreadyExistsException>();
-	}
-
-	[TestMethod]
-	public async Task CreateTwitter_EmailAlreadyExists()
-	{
-		await Awaiting(() => _data.CreateTwitter("auth_token", "hatsune_miku", "already_in_use@vocadb.net", 39, "Miku_Crypton", "crypton.jp", "ja-JP")).Should().ThrowAsync<UserEmailAlreadyExistsException>();
-	}
-
-	[TestMethod]
-	public async Task CreateTwitter_InvalidEmailFormat()
-	{
-		await Awaiting(() => _data.CreateTwitter("auth_token", "hatsune_miku", "mikumiku", 39, "Miku_Crypton", "crypton.jp", "ja-JP")).Should().ThrowAsync<InvalidEmailFormatException>();
-	}
-
-	[TestMethod]
 	public void CreateReport()
 	{
 		var user = _repository.Save(CreateEntry.User());
