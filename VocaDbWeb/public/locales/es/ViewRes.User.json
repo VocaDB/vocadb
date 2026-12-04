@@ -216,5 +216,12 @@
     "Send": "Enviar solicitud",
     "Signup": "registrarse",
     "URL": "Enlace que lo demuestre, por ejemplo, un tuit (obligatorio)"
+  },
+  "ResetPassword": {
+    "InvalidRequest": "This password reset link is invalid or has expired. It may have been used already.",
+    "PasswordReset": "Password reset successfully!",
+    "RequestNewLink": "Request a new link",
+    "ResetPassword": "Reset password",
+    "UnableToProcessRequest": "Unable to process request"
   }
 }
