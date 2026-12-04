@@ -43,6 +43,7 @@ export class ArtistAlbumsStore
 			values,
 			albumRepo,
 			undefined!,
+			undefined!,
 		);
 	}
 

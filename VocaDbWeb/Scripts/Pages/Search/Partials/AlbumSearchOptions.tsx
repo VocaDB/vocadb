@@ -1,5 +1,7 @@
 import { DiscTypesDropdownKnockout } from '@/Components/Shared/Partials/Album/DiscTypesDropdownKnockout';
 import { ArtistFilters } from '@/Components/Shared/Partials/Knockout/ArtistFilters';
+import { ReleaseEventLockingAutoComplete } from '@/Components/Shared/Partials/Knockout/ReleaseEventLockingAutoComplete';
+import { ReleaseEventSeriesLockingAutoComplete } from '@/Components/Shared/Partials/Knockout/ReleaseEventSeriesLockingAutoComplete';
 import { AlbumAdvancedFilters } from '@/Components/Shared/Partials/Search/AdvancedFilters';
 import { AlbumType } from '@/Models/Albums/AlbumType';
 import { AlbumSearchStore } from '@/Stores/Search/AlbumSearchStore';
@@ -45,6 +47,28 @@ const AlbumSearchOptions = observer(
 						<ArtistFilters
 							artistFilters={albumSearchStore.artistFilters}
 							artistParticipationStatus={true}
+						/>
+					</div>
+				</div>
+
+				<div className="control-group">
+					<div className="control-label">
+						{t('ViewRes.Search:Index.ReleaseEvent')}
+					</div>
+					<div className="controls">
+						<ReleaseEventLockingAutoComplete
+							basicEntryLinkStore={albumSearchStore.releaseEvent}
+						/>
+					</div>
+				</div>
+
+				<div className="control-group">
+					<div className="control-label">
+						{t('VocaDb.Web.Resources.Domain:EntryTypeNames.ReleaseEventSeries')}
+					</div>
+					<div className="controls">
+						<ReleaseEventSeriesLockingAutoComplete
+							basicEntryLinkStore={albumSearchStore.releaseEventSeries}
 						/>
 					</div>
 				</div>

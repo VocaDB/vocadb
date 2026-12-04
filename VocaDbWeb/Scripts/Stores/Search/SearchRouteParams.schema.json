@@ -78,6 +78,12 @@
 				"draftsOnly": {
 					"type": "boolean"
 				},
+				"eventId": {
+					"type": "number"
+				},
+				"eventSeriesId": {
+					"type": "number"
+				},
 				"filter": {
 					"type": "string"
 				},
