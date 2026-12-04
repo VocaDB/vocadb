@@ -216,5 +216,12 @@
     "Send": "crwdns15995:0crwdne15995:0",
     "Signup": "crwdns15997:0crwdne15997:0",
     "URL": "crwdns15999:0crwdne15999:0"
+  },
+  "ResetPassword": {
+    "InvalidRequest": "crwdns17005:0crwdne17005:0",
+    "PasswordReset": "crwdns17007:0crwdne17007:0",
+    "RequestNewLink": "crwdns17009:0crwdne17009:0",
+    "ResetPassword": "crwdns17011:0crwdne17011:0",
+    "UnableToProcessRequest": "crwdns17013:0crwdne17013:0"
   }
 }
