@@ -218,11 +218,11 @@ public class SongService : ServiceBase
 
 	public EntryWithTagUsagesForApiContract GetEntryWithTagUsages(int songId)
 	{
-		PermissionContext.VerifyPermission(PermissionToken.RemoveTagUsages);
-		
 		return HandleQuery(session =>
 		{
 			var song = session.Load<Song>(songId);
+			EntryPermissionManager.VerifyAccess(PermissionContext, song, EntryPermissionManager.CanRemoveTagUsages);
+
 			return new EntryWithTagUsagesForApiContract(song, song.Tags.ActiveUsages, LanguagePreference, PermissionContext, _userIconFactory);
 		});
 	}
