@@ -122,19 +122,6 @@ export class SongRepository
 			);
 		};
 
-		this.pvForSongAndService = ({
-			songId,
-			pvService,
-		}: {
-			songId: number;
-			pvService: PVService;
-		}): Promise<string> => {
-			return this.get<string>('/PVForSongAndService', {
-				songId: songId,
-				service: PVService[pvService],
-			});
-		};
-
 		this.songListsForSong = ({
 			songId,
 		}: {
@@ -507,27 +494,6 @@ export class SongRepository
 
 	private post: <T>(relative: string, params: any) => Promise<T>;
 
-	pvForSongAndService: ({
-		songId,
-		pvService,
-	}: {
-		songId: number;
-		pvService: PVService;
-	}) => Promise<string>;
-
-	pvPlayer = ({
-		songId,
-		params,
-	}: {
-		songId: number;
-		params: PVEmbedParams;
-	}): Promise<SongWithPVPlayerAndVoteContract> => {
-		return this.getJSON<SongWithPVPlayerAndVoteContract>(
-			`/PVPlayer/${songId}`,
-			params,
-		);
-	};
-
 	//songListsForSong: (songId: number, callback: (result: SongListContract[]) => void) => void;
 
 	songListsForSong: ({
@@ -752,14 +718,6 @@ export class SongRepository
 			},
 		);
 	};
-}
-
-export interface PVEmbedParams {
-	enableScriptAccess?: boolean;
-
-	elementId?: string;
-
-	pvServices?: string;
 }
 
 export interface SongQueryParams extends CommonQueryParams {
