@@ -485,7 +485,14 @@ const EventDetailsLayout = observer(
 				{event.albums.length > 0 && (
 					<>
 						<h3 className="withMargin">
-							{t('ViewRes.Event:Details.Albums')}{' '}
+							<Link
+								to={`/Search?${qs.stringify({
+									searchType: SearchType.Album,
+									eventId: event.id,
+								})}`}
+							>
+								{t('ViewRes.Event:Details.Albums')}
+							</Link>{' '}
 							<small>
 								{t('ViewRes:EntryDetails.NumTotalParenthesis', {
 									0: event.albums.length,
