@@ -296,15 +296,6 @@ public class AlbumController : ControllerBase
 		return RedirectToAction("Details", new { id });
 	}
 
-	public ActionResult UsersWithAlbumInCollection(int albumId = InvalidId)
-	{
-		if (albumId == InvalidId)
-			return NoId();
-
-		var users = Service.GetUsersWithAlbumInCollection(albumId);
-		return PartialView(users);
-	}
-
 	public ActionResult Versions(int id = InvalidId)
 	{
 		if (id == InvalidId)

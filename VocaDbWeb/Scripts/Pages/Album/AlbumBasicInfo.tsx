@@ -31,6 +31,10 @@ import { useCultureCodes } from '@/CultureCodesContext';
 import { AlbumDetailsForApi } from '@/DataContracts/Album/AlbumDetailsForApi';
 import { AlbumReviewContract } from '@/DataContracts/Album/AlbumReviewContract';
 import { ArtistLinkContract } from '@/DataContracts/Song/ArtistLinkContract';
+import {
+	AlbumForUserForApiContract,
+	PurchaseStatus,
+} from '@/DataContracts/User/AlbumForUserForApiContract';
 import { DateTimeHelper } from '@/Helpers/DateTimeHelper';
 import JQueryUIButton from '@/JQueryUI/JQueryUIButton';
 import JQueryUIDialog from '@/JQueryUI/JQueryUIDialog';
@@ -109,6 +113,71 @@ interface AlbumBasicInfoProps {
 	model: AlbumDetailsForApi;
 	albumDetailsStore: AlbumDetailsStore;
 }
+
+interface AlbumCollectionUsersProps {
+	userCollections: AlbumForUserForApiContract[];
+	ownedCount: number;
+}
+
+const AlbumCollectionUsers = ({
+	userCollections,
+	ownedCount,
+}: AlbumCollectionUsersProps): React.ReactElement => {
+	const { t } = useTranslation(['ViewRes.Album', 'Resources']);
+
+	const owned = userCollections.filter(
+		(uc) => uc.user && uc.purchaseStatus === PurchaseStatus.Owned,
+	);
+	const wishlisted = userCollections.filter(
+		(uc) => uc.user && uc.purchaseStatus === PurchaseStatus.Wishlisted,
+	);
+	const hiddenOwnerCount = Math.max(0, ownedCount - owned.length);
+
+	const renderUsers = (
+		items: AlbumForUserForApiContract[],
+	): React.ReactNode => (
+		<ul className="list-unstyled">
+			{items
+				.slice()
+				.sort((a, b) => (a.user?.name ?? '').localeCompare(b.user?.name ?? ''))
+				.map((uc) => (
+					<li key={uc.user!.id}>
+						<Link to={EntryUrlMapper.details_user_byName(uc.user!.name)}>
+							<ProfileIcon url={uc.user!.mainPicture?.urlThumb} size={20} />{' '}
+							{uc.user!.name}
+						</Link>{' '}
+						({t(`Resources:AlbumMediaTypeNames.${uc.mediaType}`)})
+					</li>
+				))}
+		</ul>
+	);
+
+	return (
+		<>
+			{owned.length > 0 && (
+				<>
+					<h4>{t('ViewRes.Album:Details.OwnedByTitle')}</h4>
+					{renderUsers(owned)}
+					{hiddenOwnerCount > 0 && (
+						<p>
+							{t('ViewRes.Album:Details.HiddenCollections', {
+								0: hiddenOwnerCount,
+							})}
+						</p>
+					)}
+				</>
+			)}
+			{wishlisted.length > 0 && (
+				<>
+					<h4 className="withMargin">
+						{t('ViewRes.Album:Details.WishlistedByTitle')}
+					</h4>
+					{renderUsers(wishlisted)}
+				</>
+			)}
+		</>
+	);
+};
 
 const AlbumBasicInfo = observer(
 	({ model, albumDetailsStore }: AlbumBasicInfoProps): React.ReactElement => {
@@ -691,15 +760,10 @@ const AlbumBasicInfo = observer(
 						})
 					}
 				>
-					{albumDetailsStore.usersContent && (
-						// HACK
-						// TODO: Replace this with React
-						<div
-							dangerouslySetInnerHTML={{
-								__html: albumDetailsStore.usersContent,
-							}}
-						/>
-					)}
+					<AlbumCollectionUsers
+						userCollections={albumDetailsStore.userCollections}
+						ownedCount={model.ownedBy}
+					/>
 				</JQueryUIDialog>
 			</AlbumDetailsTabs>
 		);

@@ -18,7 +18,6 @@ import {
 } from '@/Repositories/AlbumRepository';
 import { ArtistRepository } from '@/Repositories/ArtistRepository';
 import { UserRepository } from '@/Repositories/UserRepository';
-import { functions } from '@/Shared/GlobalFunctions';
 import { GlobalValues } from '@/Shared/GlobalValues';
 import { EditableCommentsStore } from '@/Stores/EditableCommentsStore';
 import { EnglishTranslatedStringStore } from '@/Stores/Globalization/EnglishTranslatedStringStore';
@@ -26,7 +25,6 @@ import { ReportEntryStore } from '@/Stores/ReportEntryStore';
 import { SelfDescriptionStore } from '@/Stores/SelfDescriptionStore';
 import { TagListStore } from '@/Stores/Tag/TagListStore';
 import { TagsEditStore } from '@/Stores/Tag/TagsEditStore';
-import $ from 'jquery';
 import { pull } from 'lodash-es';
 import {
 	action,
@@ -263,7 +261,7 @@ export class AlbumDetailsStore {
 	readonly tagsEditStore: TagsEditStore;
 	readonly tagUsages: TagListStore;
 	@observable userHasAlbum;
-	@observable usersContent?: string;
+	@observable userCollections: AlbumForUserForApiContract[] = [];
 	@observable userCollectionsPopupVisible = false;
 	@observable maintenanceDialogVisible = false;
 
@@ -367,16 +365,13 @@ export class AlbumDetailsStore {
 	}
 
 	getUsers = async (): Promise<void> => {
-		await $.post(
-			functions.mapAbsoluteUrl('/Album/UsersWithAlbumInCollection'),
-			{ albumId: this.id },
-			(result) => {
-				runInAction(() => {
-					this.usersContent = result;
-					this.userCollectionsPopupVisible = true;
-				});
-			},
-		);
+		const result = await this.albumRepo.getUserCollections({
+			albumId: this.id,
+		});
+		runInAction(() => {
+			this.userCollections = result;
+			this.userCollectionsPopupVisible = true;
+		});
 	};
 
 	getRelated = (): Promise<RelatedAlbums> => {
