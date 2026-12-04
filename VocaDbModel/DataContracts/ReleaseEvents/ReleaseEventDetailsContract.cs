@@ -54,7 +54,7 @@ public class ReleaseEventDetailsContract : ReleaseEventContract
 			.OrderBy(a => a.Name)
 			.ToArray();
 
-		Artists = releaseEvent.AllArtists
+		Artists = releaseEvent.Artists
 			.Select(a => new ArtistForEventContract(a, languagePreference))
 			.OrderBy(a => a.Artist != null ? a.Artist.Name : a.Name)
 			.ToArray();
