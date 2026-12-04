@@ -152,6 +152,8 @@ public class AlbumApiController : ApiController
 	/// <param name="barcode">Filter by album barcode (optional).</param>
 	/// <param name="releaseDateAfter">Filter by albums whose release date is after this date (inclusive).</param>
 	/// <param name="releaseDateBefore">Filter by albums whose release date is before this date (exclusive).</param>
+	/// <param name="releaseEventId">Filter by release event (optional).</param>
+	/// <param name="releaseEventSeriesId">Filter by release event series: albums released at any event of the series (optional).</param>
 	/// <param name="advancedFilters">List of advanced filters (optional).</param>
 	/// <param name="status">Filter by entry status (optional).</param>
 	/// <param name="start">First item to be retrieved (optional, defaults to 0).</param>
@@ -194,6 +196,8 @@ public class AlbumApiController : ApiController
 		EntryStatus? status = null,
 		DateTime? releaseDateAfter = null,
 		DateTime? releaseDateBefore = null,
+		int? releaseEventId = null,
+		int? releaseEventSeriesId = null,
 		[FromQuery(Name = "advancedFilters")] AdvancedSearchFilterParams[]? advancedFilters = null,
 		int start = 0,
 		int maxResults = DefaultMax,
@@ -224,6 +228,8 @@ public class AlbumApiController : ApiController
 			Deleted = deleted,
 			ReleaseDateAfter = releaseDateAfter,
 			ReleaseDateBefore = releaseDateBefore,
+			ReleaseEventId = releaseEventId,
+			ReleaseEventSeriesId = releaseEventSeriesId,
 			AdvancedFilters = advancedFilters?.Select(advancedFilter => advancedFilter.ToAdvancedSearchFilter()).ToArray(),
 			LanguagePreference = lang,
 		};

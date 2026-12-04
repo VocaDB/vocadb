@@ -51,6 +51,10 @@ public sealed record AlbumQueryParams
 
 	public DateTime? ReleaseDateBefore { get; init; }
 
+	public int? ReleaseEventId { get; init; }
+
+	public int? ReleaseEventSeriesId { get; init; }
+
 	public AlbumSortRule SortRule { get; init; }
 
 	public string[]? Tags { get; init; }
