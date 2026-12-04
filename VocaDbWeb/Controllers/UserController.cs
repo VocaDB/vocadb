@@ -119,20 +119,6 @@ public class UserController : ControllerBase
 		Service.AddArtist(LoggedUserId, artistId);
 	}
 
-	public ActionResult AlbumCollection(AlbumCollectionRouteParams routeParams)
-	{
-		var id = routeParams.id;
-
-		if (id == InvalidId)
-			return NoId();
-
-		var model = new AlbumCollection(Service.GetUser(id, true), routeParams);
-
-		PageProperties.Title = "Album collection for " + model.User.Name;
-
-		return View(model);
-	}
-
 	public ActionResult EntryEdits(int id = InvalidId, bool onlySubmissions = true)
 	{
 		if (id == InvalidId)

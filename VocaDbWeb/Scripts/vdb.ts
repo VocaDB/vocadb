@@ -142,8 +142,6 @@ export { EventIndex } from '@/Event/Index';
 //export { TagRepository } from '@/Repositories/TagRepository';
 //export { ArchivedEntryViewModel } from '@/ViewModels/ArchivedEntryViewModel';
 
-// ~/bundles/User/AlbumCollection
-
 // ~/bundles/User/Details
 
 // ~/bundles/User/Edit
