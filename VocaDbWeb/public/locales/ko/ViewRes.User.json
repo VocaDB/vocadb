@@ -216,5 +216,12 @@
     "Send": "요청 보내기",
     "Signup": "회원가입",
     "URL": "증거 자료 링크 (예: 트윗 작성) (필수 항목)"
+  },
+  "ResetPassword": {
+    "InvalidRequest": "This password reset link is invalid or has expired. It may have been used already.",
+    "PasswordReset": "Password reset successfully!",
+    "RequestNewLink": "Request a new link",
+    "ResetPassword": "Reset password",
+    "UnableToProcessRequest": "Unable to process request"
   }
 }
