@@ -102,16 +102,6 @@ public class AdminController : ControllerBase
 		return RedirectToAction("Index");
 	}
 
-	[Authorize]
-	public ActionResult DeletePVsByAuthor(string author)
-	{
-		var count = Service.DeletePVsByAuthor(author, PVService.Youtube);
-
-		TempData.SetSuccessMessage($"Deleted {count} PVs by '{author}'.");
-
-		return View("PVsByAuthor", new PVsByAuthor(author ?? string.Empty, Array.Empty<PVForSongContract>()));
-	}
-
 	//
 	// GET: /Admin/
 	[Authorize]
@@ -179,10 +169,6 @@ public class AdminController : ControllerBase
 	[Authorize]
 	public ActionResult PVsByAuthor(string author, int maxResults = 50)
 	{
-		var songs = Service.GetSongPVsByAuthor(author ?? string.Empty, maxResults);
-
-		var model = new PVsByAuthor(author ?? string.Empty, songs);
-
 		PageProperties.Title = "PVs by author";
 
 		return ReactIndex.File(PageProperties);

@@ -35,9 +35,6 @@ export { AdminRepository } from '@/Repositories/AdminRepository';
 
 // ~/bundles/Admin/ManageWebhooks
 
-// ~/bundles/Admin/PVsByAuthor
-export { AdminPVsByAuthor } from '@/Admin/PVsByAuthor';
-
 // ~/bundles/Admin/ViewAuditLog
 
 // ~/bundles/Album/Create

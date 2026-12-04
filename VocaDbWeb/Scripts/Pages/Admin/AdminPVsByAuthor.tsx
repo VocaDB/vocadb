@@ -45,27 +45,27 @@ const AdminPVsByAuthor = (): React.ReactElement => {
 				<React.Fragment>
 					<p>{`${pvs.length} PVs found`}</p>
 					<table>
-						{pvs.map((pv, index) => (
-							<tr>
-								<td>
-									<a href={pv.url}>
-										<img
-											loading="lazy"
-											decoding="async"
-											src={pv.thumbUrl}
-											alt={pv.name}
-										/>
-									</a>
-								</td>
-								<td>
-									<a href={pv.url}>{pv.name}</a>
-									<br />
+						<tbody>
+							{pvs.map((pv) => (
+								<tr key={pv.id}>
 									<td>
+										<a href={pv.url}>
+											<img
+												loading="lazy"
+												decoding="async"
+												src={pv.thumbUrl}
+												alt={pv.name}
+											/>
+										</a>
+									</td>
+									<td>
+										<a href={pv.url}>{pv.name}</a>
+										<br />
 										<SongLink song={pv.song} />
 									</td>
-								</td>
-							</tr>
-						))}
+								</tr>
+							))}
+						</tbody>
 					</table>
 					{loginManager.canBulkDeletePVs && (
 						<React.Fragment>
