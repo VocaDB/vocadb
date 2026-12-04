@@ -220,6 +220,8 @@ export class AlbumRepository
 		artistParticipationStatus,
 		childVoicebanks,
 		includeMembers,
+		releaseEventId,
+		releaseEventSeriesId,
 		fields,
 		status,
 		deleted,
@@ -236,6 +238,8 @@ export class AlbumRepository
 		artistParticipationStatus?: string;
 		childVoicebanks?: boolean;
 		includeMembers?: boolean;
+		releaseEventId?: number;
+		releaseEventSeriesId?: number;
 		fields?: AlbumOptionalField[];
 		status?: string;
 		deleted?: boolean;
@@ -258,6 +262,8 @@ export class AlbumRepository
 			artistParticipationStatus: artistParticipationStatus,
 			childVoicebanks: childVoicebanks,
 			includeMembers: includeMembers || undefined,
+			releaseEventId: releaseEventId,
+			releaseEventSeriesId: releaseEventSeriesId,
 			status: status,
 			deleted: deleted,
 			advancedFilters: advancedFilters,

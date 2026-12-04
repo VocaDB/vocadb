@@ -2,12 +2,15 @@ import { AlbumContract } from '@/DataContracts/Album/AlbumContract';
 import { PagingProperties } from '@/DataContracts/PagingPropertiesContract';
 import { PartialFindResultContract } from '@/DataContracts/PartialFindResultContract';
 import { AlbumType } from '@/Models/Albums/AlbumType';
+import { IEntryWithIdAndName } from '@/Models/IEntryWithIdAndName';
 import {
 	AlbumOptionalField,
 	AlbumRepository,
 } from '@/Repositories/AlbumRepository';
 import { ArtistRepository } from '@/Repositories/ArtistRepository';
+import { ReleaseEventRepository } from '@/Repositories/ReleaseEventRepository';
 import { GlobalValues } from '@/Shared/GlobalValues';
+import { BasicEntryLinkStore } from '@/Stores/BasicEntryLinkStore';
 import { AdvancedSearchFilter } from '@/Stores/Search/AdvancedSearchFilter';
 import { ArtistFilters } from '@/Stores/Search/ArtistFilters';
 import { ICommonSearchStore } from '@/Stores/Search/CommonSearchStore';
@@ -37,6 +40,8 @@ export interface AlbumSearchRouteParams {
 	childVoicebanks?: boolean;
 	discType?: AlbumType;
 	draftsOnly?: boolean;
+	eventId?: number;
+	eventSeriesId?: number;
 	filter?: string;
 	includeMembers?: boolean;
 	page?: number;
@@ -63,6 +68,8 @@ const clearResultsByQueryKeys: (keyof AlbumSearchRouteParams)[] = [
 	'artistParticipationStatus',
 	'childVoicebanks',
 	'includeMembers',
+	'eventId',
+	'eventSeriesId',
 ];
 
 export class AlbumSearchStore extends SearchCategoryBaseStore<
@@ -71,6 +78,8 @@ export class AlbumSearchStore extends SearchCategoryBaseStore<
 > {
 	@observable albumType = AlbumType.Unknown;
 	readonly artistFilters: ArtistFilters;
+	readonly releaseEvent: BasicEntryLinkStore<IEntryWithIdAndName>;
+	readonly releaseEventSeries: BasicEntryLinkStore<IEntryWithIdAndName>;
 	@observable sort = AlbumSortRule.Name;
 	@observable viewMode = 'Details' /* TODO: enum */;
 
@@ -79,12 +88,21 @@ export class AlbumSearchStore extends SearchCategoryBaseStore<
 		private readonly values: GlobalValues,
 		private readonly albumRepo: AlbumRepository,
 		artistRepo: ArtistRepository,
+		eventRepo: ReleaseEventRepository,
 	) {
 		super(commonSearchStore);
 
 		makeObservable(this);
 
 		this.artistFilters = new ArtistFilters(values, artistRepo);
+
+		this.releaseEvent = new BasicEntryLinkStore<IEntryWithIdAndName>(
+			(entryId) => eventRepo.getOne({ id: entryId }),
+		);
+
+		this.releaseEventSeries = new BasicEntryLinkStore<IEntryWithIdAndName>(
+			(entryId) => eventRepo.getOneSeries({ id: entryId }),
+		);
 	}
 
 	@computed get fields(): AlbumOptionalField[] {
@@ -117,6 +135,8 @@ export class AlbumSearchStore extends SearchCategoryBaseStore<
 			artistParticipationStatus: this.artistFilters.artistParticipationStatus,
 			childVoicebanks: this.artistFilters.childVoicebanks,
 			includeMembers: this.artistFilters.includeMembers,
+			releaseEventId: this.releaseEvent.id,
+			releaseEventSeriesId: this.releaseEventSeries.id,
 			fields: this.fields,
 			status: this.draftsOnly ? 'Draft' : undefined,
 			deleted: false,
@@ -139,6 +159,8 @@ export class AlbumSearchStore extends SearchCategoryBaseStore<
 			childVoicebanks: this.artistFilters.childVoicebanks,
 			discType: this.albumType,
 			draftsOnly: this.draftsOnly,
+			eventId: this.releaseEvent.id,
+			eventSeriesId: this.releaseEventSeries.id,
 			filter: this.searchTerm,
 			page: this.paging.page,
 			pageSize: this.paging.pageSize,
@@ -158,6 +180,8 @@ export class AlbumSearchStore extends SearchCategoryBaseStore<
 		this.artistFilters.childVoicebanks = value.childVoicebanks ?? false;
 		this.albumType = value.discType ?? AlbumType.Unknown;
 		this.draftsOnly = value.draftsOnly ?? false;
+		this.releaseEvent.id = value.eventId;
+		this.releaseEventSeries.id = value.eventSeriesId;
 		this.searchTerm = value.filter ?? '';
 		this.paging.page = value.page ?? 1;
 		this.paging.pageSize = value.pageSize ?? 10;

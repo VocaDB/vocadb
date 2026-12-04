@@ -114,6 +114,7 @@ export class SearchStore
 			values,
 			albumRepo,
 			artistRepo,
+			eventRepo,
 		);
 		this.eventSearchStore = new EventSearchStore(
 			this,
