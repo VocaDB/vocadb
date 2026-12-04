@@ -147,6 +147,71 @@ public class EntryPermissionManagerTests
 	}
 
 	[TestMethod]
+	public void CanUploadMedia_Owner_Transitive()
+	{
+		var song = CreateSongWithArtist(_verifiedArtist);
+
+		EntryPermissionManager.CanUploadMedia(new FakePermissionContext(_verifiedUser), song).Should().BeTrue();
+	}
+
+	[TestMethod]
+	public void CanUploadMedia_Owner_OtherSong()
+	{
+		var song = CreateSongWithArtist(_artist);
+
+		EntryPermissionManager.CanUploadMedia(new FakePermissionContext(_verifiedUser), song).Should().BeFalse();
+	}
+
+	[TestMethod]
+	public void CanUploadMedia_Owner_Voicebank()
+	{
+		_verifiedArtist.ArtistType = ArtistType.UTAU;
+		var song = CreateSongWithArtist(_verifiedArtist);
+
+		EntryPermissionManager.CanUploadMedia(new FakePermissionContext(_verifiedUser), song).Should().BeFalse();
+	}
+
+	[TestMethod]
+	public void CanUploadMedia_Owner_Disabled()
+	{
+		_verifiedUser.Active = false;
+		var song = CreateSongWithArtist(_verifiedArtist);
+
+		EntryPermissionManager.CanUploadMedia(new FakePermissionContext(_verifiedUser), song).Should().BeFalse();
+	}
+
+	[TestMethod]
+	public void CanUploadMedia_NormalUser()
+	{
+		var song = CreateSongWithArtist(_artist);
+
+		EntryPermissionManager.CanUploadMedia(new FakePermissionContext(_user), song).Should().BeFalse();
+	}
+
+	[TestMethod]
+	public void CanUploadMedia_NotLoggedIn()
+	{
+		var song = CreateSongWithArtist(_verifiedArtist);
+
+		EntryPermissionManager.CanUploadMedia(new FakePermissionContext(), song).Should().BeFalse();
+	}
+
+	[TestMethod]
+	public void CanUploadMedia_Moderator()
+	{
+		var moderator = CreateEntry.User(group: UserGroupId.Moderator);
+		var song = CreateSongWithArtist(_artist);
+
+		EntryPermissionManager.CanUploadMedia(new FakePermissionContext(moderator), song).Should().BeTrue();
+	}
+
+	[TestMethod]
+	public void VerifiedArtistHasNoGlobalUploadMediaPermission()
+	{
+		new FakePermissionContext(_verifiedUser).HasPermission(PermissionToken.UploadMedia).Should().BeFalse();
+	}
+
+	[TestMethod]
 	public void CanRemoveTagUsages_Owner_Direct()
 	{
 		EntryPermissionManager.CanRemoveTagUsages(new FakePermissionContext(_verifiedUser), _verifiedArtist).Should().BeTrue();

@@ -66,17 +66,6 @@ public class User :
 	private IList<SongList> _songLists = new List<SongList>();
 	private IList<UserWebLink> _webLinks = new List<UserWebLink>();
 
-	private PermissionCollection StatusPermissions
-	{
-		get
-		{
-			if (VerifiedArtist)
-				return new PermissionCollection(new[] { PermissionToken.UploadMedia });
-
-			return PermissionCollection.Empty;
-		}
-	}
-
 #nullable disable
 	public User()
 	{
@@ -258,8 +247,7 @@ public class User :
 				return new PermissionCollection();
 
 			return UserGroup.GetPermissions(GroupId)
-				.Merge(AdditionalPermissions)
-				.Merge(StatusPermissions);
+				.Merge(AdditionalPermissions);
 		}
 	}
 

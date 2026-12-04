@@ -240,6 +240,18 @@ public static class EntryPermissionManager
 		return IsVerifiedFor(permissionContext, entry);
 	}
 
+	/// <summary>
+	/// Users with the global upload permission can upload to any song.
+	/// Verified artists can only upload to songs credited to an artist they own.
+	/// </summary>
+	public static bool CanUploadMedia(IUserPermissionContext permissionContext, Song song)
+	{
+		if (!permissionContext.IsLoggedIn)
+			return false;
+
+		return permissionContext.HasPermission(PermissionToken.UploadMedia) || IsVerifiedFor(permissionContext, song);
+	}
+
 	public static bool CanViewUser(IUserPermissionContext permissionContext, IDeletableUser user)
 	{
 		if (!user.Active && !permissionContext.HasPermission(PermissionToken.ViewDisabledUsers))

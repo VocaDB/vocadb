@@ -577,8 +577,6 @@ interface PVsTabContentProps {
 
 const PVsTabContent = observer(
 	({ songEditStore }: PVsTabContentProps): React.ReactElement => {
-		const loginManager = useLoginManager();
-
 		const { t } = useTranslation(['ViewRes.Song']);
 
 		const uploadMediaRef = React.useRef<HTMLInputElement>(undefined!);
@@ -664,7 +662,7 @@ const PVsTabContent = observer(
 					{t('ViewRes:Shared.Add')}
 				</SafeAnchor>
 
-				{loginManager.canUploadMedia && (
+				{songEditStore.contract.canUploadMedia && (
 					<>
 						<h4 className="withMargin">Upload file{/* LOC */}</h4>
 						<p>
@@ -683,7 +681,10 @@ const PVsTabContent = observer(
 
 								if (!uploadMedia) return;
 
-								await songEditStore.pvs.uploadMedia(uploadMedia);
+								await songEditStore.pvs.uploadMedia(
+									songEditStore.contract.id,
+									uploadMedia,
+								);
 							}}
 							href="#"
 							className="textLink addLink"
