@@ -274,4 +274,37 @@ public class AlbumSearchTests
 		result.TotalCount.Should().Be(1, "total result count");
 		result.Items[0].Should().Be(_album, "albums are equal");
 	}
+
+	[TestMethod]
+	public void QueryReleaseEvent()
+	{
+		var series = CreateEntry.EventSeries("Comiket");
+		series.Id = 3;
+		var ev = CreateEntry.SeriesEvent(series, 84, id: 39);
+		var otherEvent = CreateEntry.SeriesEvent(series, 85, id: 40);
+		_album.OriginalRelease.ReleaseEvents.Add(otherEvent);
+		_albumWithArtist.OriginalRelease.ReleaseEvents.Add(ev);
+		_queryParams = _queryParams with { ReleaseEventId = ev.Id };
+
+		var result = Find();
+
+		result.Items.Should().Equal(_albumWithArtist);
+	}
+
+	[TestMethod]
+	public void QueryReleaseEventSeries()
+	{
+		var series = CreateEntry.EventSeries("Comiket");
+		series.Id = 3;
+		var otherSeries = CreateEntry.EventSeries("Vocaloid Paradise");
+		otherSeries.Id = 4;
+		_album.OriginalRelease.ReleaseEvents.Add(CreateEntry.SeriesEvent(series, 84, id: 39));
+		_albumWithArtist.OriginalRelease.ReleaseEvents.Add(CreateEntry.SeriesEvent(otherSeries, 1, id: 41));
+		_albumWithArtist.OriginalRelease.ReleaseEvents.Add(CreateEntry.ReleaseEvent("Miku Expo", id: 42));
+		_queryParams = _queryParams with { ReleaseEventSeriesId = series.Id };
+
+		var result = Find();
+
+		result.Items.Should().Equal(_album);
+	}
 }

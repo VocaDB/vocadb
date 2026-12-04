@@ -47,6 +47,8 @@ public class AlbumSearch
 			.WhereIdIs(parsedQuery.Id)
 			.WhereReleaseDateIsAfter(queryParams.ReleaseDateAfter)
 			.WhereReleaseDateIsBefore(queryParams.ReleaseDateBefore)
+			.WhereHasReleaseEvent(queryParams.ReleaseEventId)
+			.WhereHasReleaseEventSeries(queryParams.ReleaseEventSeriesId)
 			.WhereSortBy(queryParams.SortRule)
 			.WhereMatchFilters(queryParams.AdvancedFilters);
 

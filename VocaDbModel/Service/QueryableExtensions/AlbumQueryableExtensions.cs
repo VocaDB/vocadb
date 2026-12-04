@@ -100,6 +100,26 @@ public static class AlbumQueryableExtensions
 		return query.Where(a => a.Identifiers.Any(i => i.Value == barcode));
 	}
 
+	public static IQueryable<Album> WhereHasReleaseEvent(this IQueryable<Album> query, int? eventId)
+	{
+		if (!eventId.HasValue)
+			return query;
+
+		var id = eventId.Value;
+
+		return query.Where(a => a.OriginalRelease.ReleaseEvents.Any(e => e.Id == id));
+	}
+
+	public static IQueryable<Album> WhereHasReleaseEventSeries(this IQueryable<Album> query, int? seriesId)
+	{
+		if (!seriesId.HasValue)
+			return query;
+
+		var id = seriesId.Value;
+
+		return query.Where(a => a.OriginalRelease.ReleaseEvents.Any(e => e.Series != null && e.Series.Id == id));
+	}
+
 	public static IQueryable<Album> WhereHasLinkWithCategory(this IQueryable<Album> query, WebLinkCategory category)
 	{
 		return query.Where(m => m.WebLinks.Any(l => l.Category == category));
