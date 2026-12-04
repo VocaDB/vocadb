@@ -3,6 +3,7 @@
 using VocaDb.Model.Domain;
 using VocaDb.Model.Domain.Artists;
 using VocaDb.Model.Domain.Security;
+using VocaDb.Model.Domain.Songs;
 using VocaDb.Model.Domain.Users;
 using VocaDb.Tests.TestData;
 using VocaDb.Tests.TestSupport;
@@ -48,11 +49,11 @@ public class EntryPermissionManagerTests
 	public void SetUp()
 	{
 		var anotherUser = CreateEntry.User(id: 2);
-		_artist = CreateEntry.Artist(ArtistType.Producer);
+		_artist = CreateEntry.Artist(ArtistType.Producer, id: 1);
 		ArchivedArtistVersion.Create(_artist, new ArtistDiff(), new AgentLoginData(anotherUser), ArtistArchiveReason.Created, string.Empty);
 		_user = CreateEntry.User(id: 1);
 
-		_verifiedArtist = CreateEntry.Artist(ArtistType.Producer);
+		_verifiedArtist = CreateEntry.Artist(ArtistType.Producer, id: 2);
 		_verifiedUser = CreateEntry.User(id: 3);
 
 		_verifiedArtist.Status = EntryStatus.Approved;
@@ -136,6 +137,47 @@ public class EntryPermissionManagerTests
 		var result = EntryPermissionManager.CanEdit(new FakePermissionContext(_verifiedUser), _verifiedArtist);
 
 		result.Should().BeTrue("result");
+	}
+
+	private Song CreateSongWithArtist(Artist artist)
+	{
+		var song = CreateEntry.Song();
+		song.AddArtist(artist);
+		return song;
+	}
+
+	[TestMethod]
+	public void CanRemoveTagUsages_Owner_Direct()
+	{
+		EntryPermissionManager.CanRemoveTagUsages(new FakePermissionContext(_verifiedUser), _verifiedArtist).Should().BeTrue();
+	}
+
+	[TestMethod]
+	public void CanRemoveTagUsages_Owner_Transitive()
+	{
+		var song = CreateSongWithArtist(_verifiedArtist);
+
+		EntryPermissionManager.CanRemoveTagUsages(new FakePermissionContext(_verifiedUser), song).Should().BeTrue();
+	}
+
+	[TestMethod]
+	public void CanRemoveTagUsages_Owner_OtherEntry()
+	{
+		EntryPermissionManager.CanRemoveTagUsages(new FakePermissionContext(_verifiedUser), _artist).Should().BeFalse();
+	}
+
+	[TestMethod]
+	public void CanRemoveTagUsages_NormalUser()
+	{
+		EntryPermissionManager.CanRemoveTagUsages(new FakePermissionContext(_user), _artist).Should().BeFalse();
+	}
+
+	[TestMethod]
+	public void CanRemoveTagUsages_TrustedUser()
+	{
+		var trusted = CreateEntry.User(group: UserGroupId.Trusted);
+
+		EntryPermissionManager.CanRemoveTagUsages(new FakePermissionContext(trusted), _artist).Should().BeTrue();
 	}
 
 	[TestMethod]
