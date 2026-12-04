@@ -15,7 +15,7 @@
     "DoRegister": "Зарегистрироваться",
     "DuplicateUserWarning": "Please note that making multiple accounts in order to boost ratings is forbidden and will result in account termination. If you forget your password, reset it or contact a staff member.",
     "Email": "Адрес электронной почты (указывать необязательно, но может понадобиться для сброса пароля и используется для gravatar)",
-    "EmailIsRequired": "Email address is required.",
+    "EmailIsRequired": "Нужно ввести адрес электронной почты.",
     "EmailNote": "Your email address will not be shown to other users. Make sure you enter a valid address. You'll need it if you ever forget your password. For a profile picture you'll need an email address associated with Gravatar. Email address can be changed later.",
     "EmailTaken": "This email address is already in use. If it's your address, please use the reset password function instead, or if that doesn't work, contact support.",
     "LoginWithTwitter": "Sign in with Twitter",
