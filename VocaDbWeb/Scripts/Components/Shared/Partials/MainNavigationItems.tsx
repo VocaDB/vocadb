@@ -151,13 +151,6 @@ export const MainNavigationItems = React.memo((): React.ReactElement => {
 			<Nav.Item>
 				<Nav.Link href="/stats">{t('ViewRes:Layout.Stats')}</Nav.Link>
 			</Nav.Item>
-			{loginManager.canMikuDbImport && (
-				<Nav.Item>
-					<Nav.Link href={'/MikuDbAlbum'}>
-						{t('ViewRes:Layout.MikuDbAlbum')}
-					</Nav.Link>
-				</Nav.Item>
-			)}
 			{loginManager.canAccessManageMenu && (
 				<Nav.Item>
 					<Nav.Link as={Link} to="/Admin">

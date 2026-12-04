@@ -48,9 +48,6 @@
 	<li><a asp-action="Index" asp-controller="Discussion" asp-route-clientPath="@("")">@(ViewRes._LayoutStrings.Discussions)</a></li>
 	<li><a href="https://wiki.vocadb.net/">@ViewRes._LayoutStrings.Wiki</a></li>
 	<li><a href="@BlogUrl">@ViewRes._LayoutStrings.Blog</a></li>
-	@if (Login.Manager.HasPermission(PermissionToken.MikuDbImport)) {
-		<li><a asp-action="Index" asp-controller="MikuDbAlbum">@(ViewRes._LayoutStrings.MikuDbAlbum)</a></li>		 
-	}
 	@if (Login.CanAccessManageMenu) {
 		<li><a asp-action="Index" asp-controller="Admin">@(ViewRes._LayoutStrings.Manage)</a></li>
 	}
