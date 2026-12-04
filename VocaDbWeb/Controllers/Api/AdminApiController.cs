@@ -102,10 +102,10 @@ public class AdminApiController : ApiController
 	public PVForSongContract[] GetPVsByAuthor(string author, int maxResults = 50) => _adminService.GetSongPVsByAuthor(author ?? string.Empty, maxResults);
 
 	[HttpDelete("pvsByAuthor/{author}")]
+	[OriginHeaderCheck]
 	public ActionResult DeletePVsByAuthor(string author)
 	{
-
-		var count = _adminService.DeletePVsByAuthor(author, PVService.Youtube);
+		_adminService.DeletePVsByAuthor(author, PVService.Youtube);
 
 		return NoContent();
 	}

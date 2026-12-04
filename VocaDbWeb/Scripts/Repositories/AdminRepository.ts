@@ -126,7 +126,9 @@ export class AdminRepository {
 
 	deletePVsByAuthor = (author: string): Promise<void> => {
 		return this.httpClient.delete(
-			this.urlMapper.mapRelative(`/api/admin/pvsByAuthor/${author}`),
+			this.urlMapper.mapRelative(
+				`/api/admin/pvsByAuthor/${encodeURIComponent(author)}`,
+			),
 		);
 	};
 
