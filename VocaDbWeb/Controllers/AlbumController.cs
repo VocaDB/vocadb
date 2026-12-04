@@ -247,15 +247,6 @@ public class AlbumController : ControllerBase
 	}
 #nullable disable
 
-	public ActionResult Related(int id = InvalidId)
-	{
-		if (id == InvalidId)
-			return NoId();
-
-		var related = _queries.GetRelatedAlbums(id, AlbumOptionalFields.None);
-		return PartialView("RelatedAlbums", related);
-	}
-
 	public ActionResult Restore(int id)
 	{
 		Service.Restore(id);
