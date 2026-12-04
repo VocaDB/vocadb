@@ -228,24 +228,6 @@ public class AlbumService : ServiceBase
 		});
 	}
 
-	public AlbumForUserContract[] GetUsersWithAlbumInCollection(int albumId)
-	{
-		return HandleQuery(session =>
-
-			session.Load<Album>(albumId)
-				.UserCollections
-				.Where(a => a.PurchaseStatus != PurchaseStatus.Nothing)
-				.OrderBy(u => u.User.Name)
-				.Select(u => new AlbumForUserContract(
-					u,
-					LanguagePreference,
-					PermissionContext,
-					_userIconFactory,
-					includeUser: u.User.Options.PublicAlbumCollection
-				))
-				.ToArray());
-	}
-
 	[Obsolete]
 	public ArchivedAlbumVersionDetailsContract GetVersionDetails(int id, int comparedVersionId)
 	{
