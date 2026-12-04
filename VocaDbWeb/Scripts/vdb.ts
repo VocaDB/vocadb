@@ -79,12 +79,6 @@ export { ReleaseEventRepository } from '@/Repositories/ReleaseEventRepository';
 // ~/bundles/EventSeries/ViewVersion
 //export { ReleaseEventRepository } from '@/Repositories/ReleaseEventRepository';
 
-// ~/bundles/MikuDbAlbum/Index
-export { MikuDbAlbumIndex } from '@/MikuDbAlbum/Index';
-
-// ~/bundles/MikuDbAlbum/PrepareForImport
-export { MikuDbAlbumPrepareForImport } from '@/MikuDbAlbum/PrepareForImport';
-
 // ~/bundles/ReleaseEvent/Details
 //export { ReleaseEventRepository } from '@/Repositories/ReleaseEventRepository';
 
