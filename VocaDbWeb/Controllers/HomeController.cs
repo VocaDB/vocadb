@@ -23,13 +23,6 @@ public class HomeController : ControllerBase
 		_brandableStringsManager = brandableStringsManager;
 	}
 
-	public ActionResult Chat()
-	{
-		PageProperties.Title = "IRC chat";
-
-		return View();
-	}
-
 	// Might still be used by some clients with opensearch
 	[Obsolete("Moved to web api")]
 	public ActionResult FindNames(string term)
@@ -84,10 +77,5 @@ public class HomeController : ControllerBase
 	public ActionResult Search(string filter)
 	{
 		return RedirectToAction("Index", "Search", new { filter });
-	}
-
-	public ActionResult Wiki()
-	{
-		return View();
 	}
 }
