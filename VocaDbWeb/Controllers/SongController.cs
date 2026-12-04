@@ -189,12 +189,12 @@ public class SongController : ControllerBase
 
 	[HttpPost]
 	[Authorize]
-	public ActionResult PostMedia(IFormFile file)
+	public ActionResult PostMedia(int songId, IFormFile file)
 	{
 		if (file == null || file.Length == 0)
 			return HttpStatusCodeResult(HttpStatusCode.BadRequest, "File cannot be empty");
 
-		PermissionContext.VerifyPermission(PermissionToken.UploadMedia);
+		_queries.VerifyCanUploadMedia(songId);
 
 		if (!S3FileManager.MimeTypes.Contains(file.ContentType))
 		{

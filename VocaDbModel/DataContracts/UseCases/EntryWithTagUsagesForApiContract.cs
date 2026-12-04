@@ -20,7 +20,9 @@ public sealed record EntryWithTagUsagesForApiContract : IEntryWithIntId
 	)
 	{
 		CanRemoveTagUsages = EntryPermissionManager.CanRemoveTagUsages(userContext, entry);
-		TagUsages = tagUsages.Select(u => new TagUsageWithVotesForApiContract(u, languagePreference, userIconFactory)).ToArray();
+		// Verified artists can manage tags on their own entries but must not see who voted.
+		var includeVotes = userContext.HasPermission(PermissionToken.RemoveTagUsages);
+		TagUsages = tagUsages.Select(u => new TagUsageWithVotesForApiContract(u, languagePreference, userIconFactory, includeVotes)).ToArray();
 		DefaultName = entry.DefaultName;
 		Id = entry.Id;
 	}

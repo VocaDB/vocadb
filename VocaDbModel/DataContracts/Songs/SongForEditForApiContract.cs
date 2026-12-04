@@ -31,6 +31,9 @@ public sealed record SongForEditForApiContract
 	public bool CanDelete { get; set; }
 
 	[DataMember]
+	public bool CanUploadMedia { get; init; }
+
+	[DataMember]
 	public ContentLanguageSelection DefaultNameLanguage { get; init; }
 
 	[DataMember(EmitDefaultValue = false)]
@@ -140,6 +143,7 @@ public sealed record SongForEditForApiContract
 			.OrderBy(a => a.Name)
 			.ToArray();
 		CanDelete = EntryPermissionManager.CanDelete(permissionContext, song);
+		CanUploadMedia = EntryPermissionManager.CanUploadMedia(permissionContext, song);
 		DefaultNameLanguage = song.TranslatedName.DefaultLanguage;
 		Deleted = song.Deleted;
 		HasAlbums = song.Albums.Any();

@@ -1155,6 +1155,15 @@ public class SongQueries : QueriesBase<ISongRepository, Song>
 		});
 	}
 
+	public void VerifyCanUploadMedia(int songId)
+	{
+		HandleQuery(ctx =>
+		{
+			EntryPermissionManager.VerifyAccess(PermissionContext, ctx.Load(songId), EntryPermissionManager.CanUploadMedia);
+			return true;
+		});
+	}
+
 	public PVContract PVForSong(int pvId)
 	{
 		return HandleQuery(session => new PVContract(session.OfType<PVForSong>().Load(pvId)));
@@ -1325,6 +1334,13 @@ public class SongQueries : QueriesBase<ISongRepository, Song>
 	public async Task<CollectionDiffWithValue<PVForSong, PVForSong>> UpdatePVs(IDatabaseContext<Song> ctx, Song song, SongDiff diff, IList<PVContract> pvs)
 	{
 		var oldPublishDate = song.PublishDate;
+
+		var addsLocalFile = pvs.Any(pv => pv.Service == PVService.LocalFile
+			&& !song.PVs.Any(old => old.Service == PVService.LocalFile && old.PVId == pv.PVId));
+
+		if (addsLocalFile)
+			EntryPermissionManager.VerifyAccess(PermissionContext, song, EntryPermissionManager.CanUploadMedia);
+
 		var pvDiff = song.SyncPVs(pvs);
 		await ctx.OfType<PVForSong>().SyncAsync(pvDiff);
 

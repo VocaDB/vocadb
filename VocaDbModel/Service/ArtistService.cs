@@ -170,11 +170,11 @@ public class ArtistService : ServiceBase
 
 	public EntryWithTagUsagesForApiContract GetEntryWithTagUsages(int artistId)
 	{
-		PermissionContext.VerifyPermission(PermissionToken.RemoveTagUsages);
-		
 		return HandleQuery(session =>
 		{
 			var artist = session.Load<Artist>(artistId);
+			EntryPermissionManager.VerifyAccess(PermissionContext, artist, EntryPermissionManager.CanRemoveTagUsages);
+
 			return new EntryWithTagUsagesForApiContract(artist, artist.Tags.ActiveUsages, LanguagePreference, PermissionContext, _userIconFactory);
 		});
 	}

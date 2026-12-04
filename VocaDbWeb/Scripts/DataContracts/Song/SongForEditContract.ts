@@ -15,6 +15,7 @@ export interface SongForEditContract {
 	albumReleaseDate?: string;
 	artists: ArtistForAlbumContract[];
 	canDelete?: boolean;
+	canUploadMedia?: boolean;
 	defaultNameLanguage: string;
 	deleted: boolean;
 	hasAlbums: boolean;

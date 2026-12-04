@@ -219,11 +219,11 @@ public class AlbumService : ServiceBase
 
 	public EntryWithTagUsagesForApiContract GetEntryWithTagUsages(int albumId)
 	{
-		PermissionContext.VerifyPermission(PermissionToken.RemoveTagUsages);
-		
 		return HandleQuery(session =>
 		{
 			var album = session.Load<Album>(albumId);
+			EntryPermissionManager.VerifyAccess(PermissionContext, album, EntryPermissionManager.CanRemoveTagUsages);
+
 			return new EntryWithTagUsagesForApiContract(album, album.Tags.ActiveUsages, LanguagePreference, PermissionContext, _userIconFactory);
 		});
 	}

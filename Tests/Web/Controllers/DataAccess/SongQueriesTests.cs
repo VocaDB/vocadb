@@ -1051,6 +1051,52 @@ public class SongQueriesTests
 		_song.ReleaseEvent.SeriesNumber.Should().Be(40, "SeriesNumber");
 	}
 
+	private User CreateVerifiedUser(Artist artist)
+	{
+		var user = CreateEntry.User(id: 4, name: "Verified", group: UserGroupId.Regular);
+		user.AddOwnedArtist(artist);
+		_repository.Add(user);
+		return user;
+	}
+
+	[TestMethod]
+	public void VerifyCanUploadMedia_OwnerOfSongArtist()
+	{
+		_permissionContext.SetLoggedUser(CreateVerifiedUser(_producer));
+
+		Invoking(() => _queries.VerifyCanUploadMedia(_song.Id)).Should().NotThrow();
+	}
+
+	[TestMethod]
+	public void VerifyCanUploadMedia_OwnerOfOtherArtist()
+	{
+		var otherSong = _repository.Save(CreateEntry.Song(id: 2, name: "Other"));
+		_permissionContext.SetLoggedUser(CreateVerifiedUser(_producer));
+
+		Invoking(() => _queries.VerifyCanUploadMedia(otherSong.Id)).Should().Throw<NotAllowedException>();
+	}
+
+	[TestMethod]
+	public void VerifyCanUploadMedia_NormalUser()
+	{
+		_permissionContext.SetLoggedUser(_user2);
+
+		Invoking(() => _queries.VerifyCanUploadMedia(_song.Id)).Should().Throw<NotAllowedException>();
+	}
+
+	[TestMethod]
+	public async Task Update_LocalFile_NotOwner()
+	{
+		var otherSong = _repository.Save(CreateEntry.Song(id: 2, name: "Other"));
+		_permissionContext.SetLoggedUser(CreateVerifiedUser(_producer));
+		var contract = new SongForEditForApiContract(otherSong, ContentLanguagePreference.English, _permissionContext);
+		contract.PVs = new[] { new PVContract { Service = PVService.LocalFile, PVId = "x.mp3", PVType = PVType.Original, Author = "Verified" } };
+
+		await Awaiting(() => _queries.UpdateBasicProperties(contract)).Should().ThrowAsync<NotAllowedException>();
+
+		otherSong.PVs.PVs.Should().BeEmpty();
+	}
+
 	[TestMethod]
 	public async Task Update_SendNotificationsForNewPVs()
 	{
