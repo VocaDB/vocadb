@@ -104,9 +104,10 @@ export class PVListEditStore {
 		}));
 	};
 
-	uploadMedia = async (uploadMedia: File): Promise<void> => {
+	uploadMedia = async (songId: number, uploadMedia: File): Promise<void> => {
 		const fd = new FormData();
 
+		fd.append('songId', songId.toString());
 		fd.append('file', uploadMedia);
 		await $.ajax({
 			url: '/Song/PostMedia/',

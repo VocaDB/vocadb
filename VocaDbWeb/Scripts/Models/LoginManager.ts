@@ -201,10 +201,6 @@ export class LoginManager {
 		return this.hasPermission(PermissionToken.RestoreRevisions);
 	}
 
-	get canUploadMedia(): boolean {
-		return this.hasPermission(PermissionToken.UploadMedia);
-	}
-
 	get canViewAuditLog(): boolean {
 		return this.hasPermission(PermissionToken.ViewAuditLog);
 	}
