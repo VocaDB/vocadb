@@ -232,6 +232,13 @@ namespace VocaDb.Model.Domain.Images
             }
         }
 
+        public void Delete(IEntryImageInformation picture, ImageSize size)
+        {
+            if (_s3Client == null) return;
+
+            _s3Client.DeleteObjectAsync(_awsBucketName, GetKey(picture, size)).GetAwaiter().GetResult();
+        }
+
         public bool IsSupported(IEntryImageInformation picture, ImageSize size) =>
             picture.EntryType == EntryType.ReleaseEvent ||
             picture.EntryType == EntryType.ReleaseEventSeries ||

@@ -59,5 +59,13 @@ public abstract class ServerEntryImagePersisterBase : IEntryImagePersister
 		image.Save(path);
 	}
 
+	public void Delete(IEntryImageInformation picture, ImageSize size)
+	{
+		var path = GetPath(picture, size);
+
+		if (!string.IsNullOrEmpty(path) && File.Exists(path))
+			File.Delete(path);
+	}
+
 	public abstract bool IsSupported(IEntryImageInformation picture, ImageSize size);
 }
