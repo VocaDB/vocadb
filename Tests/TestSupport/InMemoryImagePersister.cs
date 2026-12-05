@@ -79,6 +79,8 @@ public abstract class InMemoryImagePersisterBase : IEntryImagePersister
 
 	public void Remove(IEntryImageInformation picture, ImageSize size) => _store.Remove(picture, size);
 
+	public void Delete(IEntryImageInformation picture, ImageSize size) => _store.Remove(picture, size);
+
 	public abstract bool IsSupported(IEntryImageInformation picture, ImageSize size);
 }
 
