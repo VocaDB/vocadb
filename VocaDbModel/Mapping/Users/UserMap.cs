@@ -27,6 +27,7 @@ public class UserMap : ClassMap<User>
 		Map(m => m.Password).Length(50).Not.Nullable();
 		Map(m => m.PasswordHashAlgorithm).Not.Nullable();
 		Map(m => m.PictureMime).Length(32).Nullable();
+		Map(m => m.PictureRevision).Nullable();
 		Map(m => m.PreferredVideoService).Not.Nullable();
 		Map(m => m.Salt).Length(100).Not.Nullable();
 		Map(m => m.CommentsLocked).Not.Nullable();

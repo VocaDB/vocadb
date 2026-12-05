@@ -7,6 +7,19 @@ using FluentMigrator;
 
 namespace VocaDb.Migrations;
 
+[Migration(2026_12_06_0000)]
+public class AddOtherPictureRevisions : AutoReversingMigration
+{
+	public override void Up()
+	{
+		Create.Column("ThumbRevision").OnTable(TableNames.Tags).AsInt32().Nullable();
+		Create.Column("ThumbRevision").OnTable(TableNames.SongLists).AsInt32().Nullable();
+		Create.Column("PictureRevision").OnTable(TableNames.AlbumReleaseEvents).AsInt32().Nullable();
+		Create.Column("PictureRevision").OnTable(TableNames.AlbumReleaseEventSeries).AsInt32().Nullable();
+		Create.Column("PictureRevision").OnTable(TableNames.Users).AsInt32().Nullable();
+	}
+}
+
 [Migration(2026_11_02_0000)]
 public class ChangeRatingColumnsToDecimal : Migration
 {
