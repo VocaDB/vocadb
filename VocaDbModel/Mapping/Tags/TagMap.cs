@@ -63,6 +63,7 @@ public class TagMap : ClassMap<Tag>
 		Component(m => m.Thumb, c =>
 		{
 			c.Map(m => m.Mime).Column("ThumbMime").Length(30);
+			c.Map(m => m.Revision).Column("ThumbRevision").Nullable();
 			c.ParentReference(m => m.Entry);
 		});
 
