@@ -1144,31 +1144,6 @@ public class SongQueries : QueriesBase<ISongRepository, Song>
 		});
 	}
 
-	public PVContract PrimaryPVForSong(int songId, PVServices? pvServices)
-	{
-		return HandleQuery(ctx =>
-		{
-			var pvs = ctx.Load(songId).PVs.Where(pv => pvServices == null || (pvServices.Value & (PVServices)pv.Service) == (PVServices)pv.Service);
-			var primaryPv = VideoServiceHelper.PrimaryPV(pvs, PermissionContext.IsLoggedIn ? (PVService?)PermissionContext.LoggedUser.PreferredVideoService : null);
-
-			return primaryPv != null ? new PVContract(primaryPv) : null;
-		});
-	}
-
-	public void VerifyCanUploadMedia(int songId)
-	{
-		HandleQuery(ctx =>
-		{
-			EntryPermissionManager.VerifyAccess(PermissionContext, ctx.Load(songId), EntryPermissionManager.CanUploadMedia);
-			return true;
-		});
-	}
-
-	public PVContract PVForSong(int pvId)
-	{
-		return HandleQuery(session => new PVContract(session.OfType<PVForSong>().Load(pvId)));
-	}
-
 	public PVContract PVForSongAndService(int songId, PVService service)
 	{
 		return HandleQuery(ctx =>

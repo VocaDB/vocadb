@@ -270,58 +270,6 @@ public class SongController : ControllerBase
 		return ReactIndex.File(PageProperties);
 	}
 
-	/// <summary>
-	/// Returns a PV player HTML by PV id (unique)
-	/// </summary>
-	public ActionResult PVForSong(int pvId = InvalidId)
-	{
-		if (pvId == InvalidId)
-			return NoId();
-
-		var pv = _queries.PVForSong(pvId);
-		return PartialView("PVs/_PVEmbedDynamic", pv);
-	}
-
-	/// <summary>
-	/// Returns PV player HTML by song Id and PV service. Primary PV of that type will be selected.
-	/// </summary>
-	public ActionResult PVForSongAndService(int songId = InvalidId, PVService? service = null)
-	{
-		if (songId == InvalidId)
-			return NoId();
-
-		if (service == null)
-			return NoId();
-
-		var pv = _queries.PVForSongAndService(songId, service.Value);
-		return PartialView("PVs/_PVEmbedDynamic", pv);
-	}
-
-	/// <summary>
-	/// Returns a PV player with song rating by song Id. Primary PV will be chosen.
-	/// </summary>
-	public async Task<ActionResult> PVPlayer(int id = InvalidId, bool enableScriptAccess = false, string elementId = null,
-		PVServices? pvServices = null)
-	{
-		if (id == InvalidId)
-			return NoId();
-
-		var pv = _queries.PrimaryPVForSong(id, pvServices);
-
-		if (pv == null)
-			return new EmptyResult();
-
-		var embedParams = new PVEmbedParams { PV = pv, EnableScriptAccess = enableScriptAccess, ElementId = elementId };
-		var view = await RenderPartialViewToStringAsync("PVs/_PVEmbedDynamicCustom", embedParams);
-
-		return LowercaseJson(new SongWithPVPlayerAndVoteContract
-		{
-			PlayerHtml = view,
-			PVId = pv.PVId,
-			PVService = pv.Service
-		});
-	}
-
 	[Obsolete("Will be removed")]
 	public ActionResult PVRedirect(PVService service, string pvId)
 	{
