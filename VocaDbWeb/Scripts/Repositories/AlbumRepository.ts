@@ -111,20 +111,15 @@ export class AlbumRepository
 		notes: string;
 		versionNumber?: number;
 	}): Promise<void> => {
-		return this.httpClient.post<void>(
-			this.urlMapper.mapRelative('/Album/CreateReport'),
-			AjaxHelper.stringify({
-				reportType: reportType,
-				notes: notes,
-				albumId: albumId,
-				versionNumber: versionNumber,
-			}),
-			{
-				headers: {
-					[HeaderNames.ContentType]: MediaTypes.APPLICATION_FORM_URLENCODED,
-				},
-			},
+		const url = functions.mergeUrls(
+			this.baseUrl,
+			`/api/albums/${albumId}/reports?${AjaxHelper.createUrl({
+				reportType: [reportType],
+				notes: [notes],
+				versionNumber: [versionNumber!],
+			})}`,
 		);
+		return this.httpClient.post<void>(url);
 	};
 
 	deleteComment = ({ commentId }: { commentId: number }): Promise<void> => {

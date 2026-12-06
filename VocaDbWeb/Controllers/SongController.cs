@@ -93,15 +93,6 @@ public class SongController : ControllerBase
 		return Xml(content);
 	}
 
-	[HttpPost]
-	[RestrictBannedIP]
-	public async Task<IActionResult> CreateReport(int songId, SongReportType reportType, string notes, int? versionNumber)
-	{
-		var (created, _) = await _queries.CreateReport(songId, reportType, WebHelper.GetRealHost(Request), notes ?? string.Empty, versionNumber);
-
-		return created ? NoContent() : BadRequest();
-	}
-
 	public ActionResult Index(IndexRouteParams indexParams)
 	{
 		return RedirectToAction("Index", "Search", new SearchRouteParams

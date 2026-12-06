@@ -203,20 +203,15 @@ export class SongRepository
 		notes: string;
 		versionNumber?: number;
 	}): Promise<void> => {
-		return this.httpClient.post<void>(
-			this.urlMapper.mapRelative('/Song/CreateReport'),
-			AjaxHelper.stringify({
-				reportType: reportType,
-				notes: notes,
-				songId: songId,
-				versionNumber: versionNumber,
-			}),
-			{
-				headers: {
-					[HeaderNames.ContentType]: MediaTypes.APPLICATION_FORM_URLENCODED,
-				},
-			},
+		const url = functions.mergeUrls(
+			this.baseUrl,
+			`/api/songs/${songId}/reports?${AjaxHelper.createUrl({
+				reportType: [reportType],
+				notes: [notes],
+				versionNumber: [versionNumber!],
+			})}`,
 		);
+		return this.httpClient.post<void>(url);
 	};
 
 	deleteComment = ({ commentId }: { commentId: number }): Promise<void> => {
