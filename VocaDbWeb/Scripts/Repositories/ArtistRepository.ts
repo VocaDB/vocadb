@@ -49,35 +49,12 @@ export class ArtistRepository
 	extends BaseRepository
 	implements ICommentRepository
 {
-	// Maps a relative URL to an absolute one.
-	private mapUrl: (relative: string) => string;
-
 	private readonly urlMapper: UrlMapper;
 
 	constructor(private readonly httpClient: HttpClient, baseUrl: string) {
 		super(baseUrl);
 
 		this.urlMapper = new UrlMapper(baseUrl);
-
-		this.mapUrl = (relative: string): string => {
-			return `${functions.mergeUrls(baseUrl, '/Artist')}${relative}`;
-		};
-
-		this.findDuplicate = ({
-			params,
-		}: {
-			params: any;
-		}): Promise<DuplicateEntryResultContract[]> => {
-			return this.httpClient.post<DuplicateEntryResultContract[]>(
-				this.mapUrl('/FindDuplicate'),
-				AjaxHelper.stringify(params),
-				{
-					headers: {
-						[HeaderNames.ContentType]: MediaTypes.APPLICATION_FORM_URLENCODED,
-					},
-				},
-			);
-		};
 	}
 
 	createComment = ({
@@ -121,11 +98,19 @@ export class ArtistRepository
 		);
 	};
 
-	findDuplicate: ({
+	findDuplicate = ({
 		params,
 	}: {
-		params: any;
-	}) => Promise<DuplicateEntryResultContract[]>;
+		params: {
+			term: string[];
+			linkUrl: string;
+		};
+	}): Promise<DuplicateEntryResultContract[]> => {
+		return this.httpClient.get<DuplicateEntryResultContract[]>(
+			this.urlMapper.mapRelative('/api/artists/findDuplicate'),
+			params,
+		);
+	};
 
 	getComments = ({
 		entryId: artistId,

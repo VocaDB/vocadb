@@ -113,14 +113,6 @@ public class AlbumController : ControllerBase
 		});
 	}
 
-	public ActionResult FindDuplicate(string term1, string term2, string term3)
-	{
-		var result = Service.FindDuplicates(new[] { term1, term2, term3 });
-		var contracts = result.Select(f => new DuplicateEntryResultContract<AlbumMatchProperty>(f, AlbumMatchProperty.Title)).ToArray();
-
-		return LowercaseJson(contracts);
-	}
-
 	//
 	// GET: /Album/Details/5
 

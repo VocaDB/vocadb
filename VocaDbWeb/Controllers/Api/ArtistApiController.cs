@@ -402,6 +402,17 @@ public class ArtistApiController : ApiController
 		}
 	}
 
+	[HttpGet("findDuplicate")]
+	[ApiExplorerSettings(IgnoreApi = true)]
+	public DuplicateEntryResultContract<ArtistEditableFields>[] GetFindDuplicate([FromQuery(Name = "term[]")] string[] term = null, string linkUrl = null)
+	{
+		var names = (term ?? Array.Empty<string>()).Where(t => t != null).ToArray();
+
+		return _queries.FindDuplicates(names, linkUrl)
+			.Select(e => new DuplicateEntryResultContract<ArtistEditableFields>(e, ArtistEditableFields.Names))
+			.ToArray();
+	}
+
 	/// <summary>
 	/// Creates a new report.
 	/// </summary>
