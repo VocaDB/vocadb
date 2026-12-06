@@ -38,7 +38,7 @@ public class ReleaseEvent :
 	INameManager<EventName> IEntryWithNames<EventName>.Names => Names;
 	string? IEntryImageInformation.Mime => PictureMime;
 	ImagePurpose IEntryImageInformation.Purpose => ImagePurpose.Main;
-	int? IEntryImageInformation.Revision => null;
+	int? IEntryImageInformation.Revision => PictureRevision;
 
 	private IList<Album> _albums = new List<Album>();
 	private ArchivedVersionManager<ArchivedReleaseEventVersion, ReleaseEventEditableFields> _archivedVersions = new();
@@ -215,6 +215,8 @@ public class ReleaseEvent :
 	}
 
 	public virtual string? PictureMime { get; set; }
+
+	public virtual int? PictureRevision { get; set; }
 
 	public virtual PVManager<PVForEvent> PVs
 	{

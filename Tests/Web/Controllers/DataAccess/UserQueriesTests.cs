@@ -1,12 +1,16 @@
 #nullable disable
 
+using System.Net.Mime;
 using FluentValidation;
 using Moq;
 using VocaDb.Model.Database.Queries;
+using VocaDb.Model.DataContracts;
 using VocaDb.Model.DataContracts.Users;
+using VocaDb.Model.Domain;
 using VocaDb.Model.Domain.Albums;
 using VocaDb.Model.Domain.Comments;
 using VocaDb.Model.Domain.Globalization;
+using VocaDb.Model.Domain.Images;
 using VocaDb.Model.Domain.Security;
 using VocaDb.Model.Domain.Songs;
 using VocaDb.Model.Domain.Tags;
@@ -40,6 +44,7 @@ public class UserQueriesTests
 	private FakeUserRepository _repository;
 	private readonly IPRuleManager _ipRuleManager = new();
 	private FakeStopForumSpamClient _stopForumSpamClient;
+	private InMemoryImagePersister _thumbStore;
 	private User _userWithEmail;
 	private User _userWithoutEmail;
 
@@ -106,6 +111,7 @@ public class UserQueriesTests
 		_permissionContext = new FakePermissionContext(new ServerOnlyUserWithPermissionsContract(_userWithEmail, ContentLanguagePreference.Default));
 		_stopForumSpamClient = new FakeStopForumSpamClient();
 		_mailer = new FakeUserMessageMailer();
+		_thumbStore = new InMemoryImagePersister();
 		_data = new UserQueries(
 			_repository,
 			_permissionContext,
@@ -118,7 +124,7 @@ public class UserQueriesTests
 			new Model.Service.BrandableStrings.BrandableStringsManager(new VdbConfigManager()),
 			new EnumTranslations(),
 			new FakeDiscordWebhookNotifier(),
-			imagePersister: null
+			imagePersister: _thumbStore
 		);
 
 		_request = new PasswordResetRequest(_userWithEmail) { Id = Guid.NewGuid() };
@@ -846,6 +852,72 @@ public class UserQueriesTests
 		user.Should().NotBeNull("User was found in repository");
 		user.Email.Should().Be("new_email@vocadb.net", "Email");
 		user.Options.EmailVerified.Should().BeFalse("EmailVerified"); // Cancel verification
+	}
+
+	private async Task UpdatePicture()
+	{
+		var contract = new ServerOnlyUpdateUserSettingsForApiContract(_userWithEmail);
+		using var stream = ResourceHelper.TestImage();
+		await _data.UpdateUserSettings(contract, new EntryPictureFileContract(stream, MediaTypeNames.Image.Jpeg, (int)stream.Length, ImagePurpose.Main));
+	}
+
+	private bool HasPicture(int? revision, ImageSize size = ImageSize.Thumb, string mime = MediaTypeNames.Image.Jpeg)
+	{
+		return _thumbStore.HasImage(new EntryThumbMain(_userWithEmail, mime, revision), size);
+	}
+
+	[TestMethod]
+	public async Task UpdateUserSettings_Picture()
+	{
+		await UpdatePicture();
+
+		_userWithEmail.PictureRevision.Should().Be(0, "Revision");
+		HasPicture(0).Should().BeTrue("Picture was saved");
+		_repository.LockedForUpdate.Should().Contain($"User:{_userWithEmail.Id}", "User row was locked");
+	}
+
+	[TestMethod]
+	public async Task UpdateUserSettings_Picture_DeletesReplacedPicture()
+	{
+		await UpdatePicture();
+		await UpdatePicture();
+
+		_userWithEmail.PictureRevision.Should().Be(1, "Revision");
+		HasPicture(1).Should().BeTrue("New picture was saved");
+		HasPicture(0).Should().BeFalse("Replaced picture was deleted");
+		HasPicture(0, ImageSize.TinyThumb).Should().BeFalse("Replaced tiny thumb was deleted");
+	}
+
+	[TestMethod]
+	public async Task UpdateUserSettings_Picture_ReplacesPictureWithoutRevision()
+	{
+		_userWithEmail.PictureMime = MediaTypeNames.Image.Png;
+		using (var old = ResourceHelper.TestImage2)
+			_thumbStore.Write(new EntryThumbMain(_userWithEmail, MediaTypeNames.Image.Png), ImageSize.Thumb, old);
+
+		await UpdatePicture();
+
+		_userWithEmail.PictureRevision.Should().Be(1, "Revision");
+		HasPicture(null, mime: MediaTypeNames.Image.Png).Should().BeFalse("Old key was deleted");
+	}
+
+	/// <summary>
+	/// Another update of the user wrote back an older revision.
+	/// </summary>
+	[TestMethod]
+	public async Task UpdateUserSettings_Picture_SkipsTakenRevision()
+	{
+		_userWithEmail.PictureMime = MediaTypeNames.Image.Jpeg;
+		_userWithEmail.PictureRevision = 0;
+		using (var taken = ResourceHelper.TestImage2)
+			_thumbStore.Write(new EntryThumbMain(_userWithEmail, MediaTypeNames.Image.Jpeg, 1), ImageSize.Thumb, taken);
+		var takenBytes = _thumbStore.ReadBytes(new EntryThumbMain(_userWithEmail, MediaTypeNames.Image.Jpeg, 1), ImageSize.Thumb);
+
+		await UpdatePicture();
+
+		_userWithEmail.PictureRevision.Should().Be(2, "Revision");
+		_thumbStore.ReadBytes(new EntryThumbMain(_userWithEmail, MediaTypeNames.Image.Jpeg, 1), ImageSize.Thumb)
+			.Should().Equal(takenBytes, "Taken key was not overwritten");
 	}
 
 	[TestMethod]

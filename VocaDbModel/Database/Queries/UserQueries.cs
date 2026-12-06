@@ -1,6 +1,5 @@
 #nullable disable
 
-using System.Diagnostics.CodeAnalysis;
 using System.Net.Mail;
 using System.Runtime.Caching;
 using System.Web;
@@ -1977,15 +1976,20 @@ public class UserQueries : QueriesBase<IUserRepository, User>
 	}
 
 #nullable enable
-	[return: NotNullIfNotNull(nameof(pictureData))]
-	private PictureDataContract? SaveImage(IEntryImageInformation entry, EntryPictureFileContract? pictureData)
+	/// <returns>The picture that the new one replaces, or null.</returns>
+	private EntryThumb? SaveImage(User user, EntryPictureFileContract pictureData)
 	{
-		if (pictureData == null) return null;
-
+		var previous = EntryThumb.Create(user);
 		var parsed = ImageHelper.GetOriginal(pictureData.UploadedFile, pictureData.ContentLength, pictureData.Mime);
+		var revision = EntryImageRevision.Next(version: 0, user.PictureRevision, hasPicture: previous != null);
 
-		pictureData.Id = entry.Id;
-		pictureData.EntryType = entry.EntryType;
+		// Updates that don't lock the user row may have written back an older revision.
+		while (_imagePersister.Exists(new EntryThumbMain(user, parsed.Mime, revision), ImageSize.Thumb))
+			revision++;
+
+		pictureData.Id = user.Id;
+		pictureData.EntryType = user.EntryType;
+		pictureData.Revision = revision;
 		var thumbGenerator = new ImageThumbGenerator(_imagePersister);
 		thumbGenerator.GenerateThumbsAndMoveImage(
 			input: pictureData.UploadedFile,
@@ -1993,13 +1997,28 @@ public class UserQueries : QueriesBase<IUserRepository, User>
 			imageSizes: ImageSizes.AllThumbs,
 			originalSize: Constants.RestrictedImageOriginalSize
 		);
-		return parsed;
+
+		user.PictureMime = parsed.Mime;
+		user.PictureRevision = revision;
+		return previous;
 	}
 
-	private void SaveImage(User user, EntryPictureFileContract pictureData)
+	/// <summary>
+	/// Deletes a replaced profile picture, so that it is no longer public. Failures are only logged.
+	/// </summary>
+	private void DeleteReplacedPicture(IEntryImageInformation picture)
 	{
-		var parsed = SaveImage((IEntryImageInformation)user, pictureData);
-		user.PictureMime = parsed.Mime;
+		foreach (var size in new[] { ImageSize.Thumb, ImageSize.SmallThumb, ImageSize.TinyThumb })
+		{
+			try
+			{
+				_imagePersister.Delete(picture, size);
+			}
+			catch (Exception x)
+			{
+				s_log.Warn(x, "Unable to delete replaced picture {0} of user {1} (revision {2})", size, picture.Id, picture.Revision);
+			}
+		}
 	}
 
 	/// <summary>
@@ -2013,7 +2032,7 @@ public class UserQueries : QueriesBase<IUserRepository, User>
 	/// <exception cref="UserNameAlreadyExistsException">If the username was already taken by another user.</exception>
 	/// <exception cref="UserNameTooSoonException">If the cooldown for changing username has not expired.</exception>
 	/// <exception cref="UserEmailAlreadyExistsException">If the email address was already taken by another user.</exception>
-	public Task<ServerOnlyUserWithPermissionsContract> UpdateUserSettings(ServerOnlyUpdateUserSettingsForApiContract contract, EntryPictureFileContract? pictureData)
+	public async Task<ServerOnlyUserWithPermissionsContract> UpdateUserSettings(ServerOnlyUpdateUserSettingsForApiContract contract, EntryPictureFileContract? pictureData)
 	{
 		ParamIs.NotNull(() => contract);
 
@@ -2022,9 +2041,12 @@ public class UserQueries : QueriesBase<IUserRepository, User>
 		var validator = new ServerOnlyUpdateUserSettingsForApiContractValidator();
 		validator.ValidateAndThrow(contract);
 
-		return _repository.HandleTransactionAsync(async ctx =>
+		EntryThumb? replacedPicture = null;
+
+		var result = await _repository.HandleTransactionAsync(async ctx =>
 		{
-			var user = ctx.Load(contract.Id);
+			// Locked because the picture revision depends on the current one.
+			var user = ctx.LoadForUpdate(contract.Id);
 
 			ctx.AuditLogger.SysLog($"Updating settings for {user}");
 
@@ -2088,7 +2110,7 @@ public class UserQueries : QueriesBase<IUserRepository, User>
 			ctx.Sync(knownLanguagesDiff);
 
 			if (pictureData != null)
-				SaveImage(user, pictureData);
+				replacedPicture = SaveImage(user, pictureData);
 
 			ctx.Update(user);
 
@@ -2140,6 +2162,12 @@ public class UserQueries : QueriesBase<IUserRepository, User>
 
 			return new ServerOnlyUserWithPermissionsContract(user, PermissionContext.LanguagePreference);
 		});
+
+		// After the commit: if it failed, the replaced picture is still the current one.
+		if (replacedPicture != null)
+			DeleteReplacedPicture(replacedPicture);
+
+		return result;
 	}
 #nullable disable
 

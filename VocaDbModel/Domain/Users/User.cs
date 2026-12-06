@@ -493,10 +493,12 @@ public class User :
 
 	public virtual string? PictureMime { get; set; }
 
+	public virtual int? PictureRevision { get; set; }
+
 	int IEntryImageInformation.Version => 0;
 	string? IEntryImageInformation.Mime => PictureMime;
 	ImagePurpose IEntryImageInformation.Purpose => ImagePurpose.Main;
-	int? IEntryImageInformation.Revision => null;
+	int? IEntryImageInformation.Revision => PictureRevision;
 
 	/// <summary>
 	/// Add album to user collection.
