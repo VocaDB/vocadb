@@ -74,15 +74,6 @@ public class ArtistController : ControllerBase
 		return Xml(content);
 	}
 
-	[HttpPost]
-	[RestrictBannedIP]
-	public async Task<IActionResult> CreateReport(int artistId, ArtistReportType reportType, string notes, int? versionNumber)
-	{
-		var (created, _) = await _queries.CreateReport(artistId, reportType, WebHelper.GetRealHost(Request), notes ?? string.Empty, versionNumber);
-
-		return created ? NoContent() : BadRequest();
-	}
-
 	[Obsolete]
 	public ActionResult Index(IndexRouteParams routeParams)
 	{

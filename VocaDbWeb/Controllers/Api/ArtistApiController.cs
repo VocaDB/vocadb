@@ -25,6 +25,7 @@ using VocaDb.Model.Service.Search.Artists;
 using VocaDb.Web.Code;
 using VocaDb.Web.Code.Exceptions;
 using VocaDb.Web.Code.Security;
+using VocaDb.Web.Code.WebApi;
 using VocaDb.Web.Helpers;
 using VocaDb.Web.Models.Shared;
 using ApiController = Microsoft.AspNetCore.Mvc.ControllerBase;
@@ -399,6 +400,22 @@ public class ArtistApiController : ApiController
 			ModelState.AddModelError("ImageError", "The uploaded image could not processed, it might be broken. Please check the file and try again.");
 			return ValidationProblem(ModelState);
 		}
+	}
+
+	/// <summary>
+	/// Creates a new report.
+	/// </summary>
+	/// <param name="id">Artist to be reported.</param>
+	/// <param name="reportType">Report type.</param>
+	/// <param name="notes">Notes. Optional.</param>
+	/// <param name="versionNumber">Version to be reported. Optional.</param>
+	[HttpPost("{id:int}/reports")]
+	[RestrictBannedIP]
+	public async Task<IActionResult> PostReport(int id, ArtistReportType reportType, string notes, int? versionNumber)
+	{
+		var (created, _) = await _queries.CreateReport(id, reportType, WebHelper.GetRealHost(Request), notes ?? string.Empty, versionNumber);
+
+		return created ? NoContent() : BadRequest();
 	}
 
 	[HttpPost("{id:int}/merge")]

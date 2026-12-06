@@ -26,6 +26,7 @@ using VocaDb.Model.Service.Search.AlbumSearch;
 using VocaDb.Web.Code;
 using VocaDb.Web.Code.Exceptions;
 using VocaDb.Web.Code.Security;
+using VocaDb.Web.Code.WebApi;
 using VocaDb.Web.Helpers;
 using VocaDb.Web.Models.Shared;
 using ApiController = Microsoft.AspNetCore.Mvc.ControllerBase;
@@ -520,6 +521,22 @@ public class AlbumApiController : ApiController
 		}
 
 		return contract.Id;
+	}
+
+	/// <summary>
+	/// Creates a new report.
+	/// </summary>
+	/// <param name="id">Album to be reported.</param>
+	/// <param name="reportType">Report type.</param>
+	/// <param name="notes">Notes. Optional.</param>
+	/// <param name="versionNumber">Version to be reported. Optional.</param>
+	[HttpPost("{id:int}/reports")]
+	[RestrictBannedIP]
+	public async Task<IActionResult> PostReport(int id, AlbumReportType reportType, string notes, int? versionNumber)
+	{
+		var (created, _) = await _queries.CreateReport(id, reportType, WebHelper.GetRealHost(Request), notes ?? string.Empty, versionNumber);
+
+		return created ? NoContent() : BadRequest();
 	}
 
 	[HttpPost("{id:int}/merge")]
