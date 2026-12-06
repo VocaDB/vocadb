@@ -13,10 +13,8 @@ export const Markdown = ({ children }: MarkdownProps): React.ReactElement => {
 			remarkPlugins={[gfm, remarkBreaks]}
 			components={{
 				p: ({ node, ...props }): React.ReactElement => (
-					<p
-						css={{ overflow: 'hidden', textOverflow: 'ellipsis' }}
-						{...props}
-					/>
+					// Wrap long words instead of clipping with overflow and truncating (#1921)
+					<p css={{ overflowWrap: 'anywhere' }} {...props} />
 				),
 				// User content, often below the fold.
 				img: ({ node, ...props }): React.ReactElement => (
