@@ -523,6 +523,15 @@ public class AlbumApiController : ApiController
 		return contract.Id;
 	}
 
+	[HttpGet("findDuplicate")]
+	[ApiExplorerSettings(IgnoreApi = true)]
+	public DuplicateEntryResultContract<AlbumMatchProperty>[] GetFindDuplicate([FromQuery(Name = "term[]")] string[] term = null)
+	{
+		var result = _service.FindDuplicates((term ?? Array.Empty<string>()).Where(t => t != null).ToArray());
+
+		return result.Select(f => new DuplicateEntryResultContract<AlbumMatchProperty>(f, AlbumMatchProperty.Title)).ToArray();
+	}
+
 	/// <summary>
 	/// Creates a new report.
 	/// </summary>

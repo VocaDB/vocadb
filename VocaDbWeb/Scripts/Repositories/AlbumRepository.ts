@@ -146,12 +146,10 @@ export class AlbumRepository
 		params,
 	}: {
 		params: {
-			term1: string;
-			term2: string;
-			term3: string;
+			term: string[];
 		};
 	}): Promise<DuplicateEntryResultContract[]> => {
-		var url = functions.mergeUrls(this.baseUrl, '/Album/FindDuplicate');
+		var url = functions.mergeUrls(this.baseUrl, '/api/albums/findDuplicate');
 		return this.httpClient.get<DuplicateEntryResultContract[]>(url, params);
 	};
 

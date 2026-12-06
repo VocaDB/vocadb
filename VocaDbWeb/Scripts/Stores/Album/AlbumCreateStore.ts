@@ -47,7 +47,7 @@ export class AlbumCreateStore {
 
 		this.albumRepo
 			.findDuplicate({
-				params: { term1: term1, term2: term2, term3: term3 },
+				params: { term: [term1, term2, term3] },
 			})
 			.then((result) =>
 				runInAction(() => {

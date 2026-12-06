@@ -93,13 +93,6 @@ public class ArtistController : ControllerBase
 		return RedirectToAction("Edit", new { id = id });
 	}
 
-	[HttpPost]
-	public ActionResult FindDuplicate(string term1, string term2, string term3, string linkUrl)
-	{
-		var result = _queries.FindDuplicates(new[] { term1, term2, term3 }, linkUrl).Select(e => new DuplicateEntryResultContract<ArtistEditableFields>(e, ArtistEditableFields.Names));
-		return LowercaseJson(result);
-	}
-
 	//
 	// GET: /Artist/Details/5
 

@@ -62,9 +62,7 @@ export class ArtistCreateStore {
 
 		const result = await this.artistRepo.findDuplicate({
 			params: {
-				term1: term1,
-				term2: term2,
-				term3: term3,
+				term: [term1, term2, term3],
 				linkUrl: linkUrl,
 			},
 		});
