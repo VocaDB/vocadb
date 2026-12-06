@@ -9,7 +9,7 @@ public class EntryThumb : IEntryImageInformation
 #nullable enable
 	public static EntryThumb? Create<T>(T? entry) where T : class, IEntryBase, IEntryImageInformation
 	{
-		return !string.IsNullOrEmpty(entry?.Mime) ? new EntryThumb(entry, entry.Mime, entry.Purpose) : null;
+		return !string.IsNullOrEmpty(entry?.Mime) ? new EntryThumb(entry, entry.Mime, entry.Purpose, entry.Revision) : null;
 	}
 #nullable disable
 

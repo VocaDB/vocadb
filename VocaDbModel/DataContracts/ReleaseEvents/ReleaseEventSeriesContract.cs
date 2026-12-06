@@ -18,7 +18,7 @@ public class ReleaseEventSeriesContract : IEntryImageInformation, IEntryWithIntI
 #nullable enable
 	EntryType IEntryImageInformation.EntryType => EntryType.ReleaseEventSeries;
 	ImagePurpose IEntryImageInformation.Purpose => ImagePurpose.Main;
-	int? IEntryImageInformation.Revision => null;
+	int? IEntryImageInformation.Revision => PictureRevision;
 	string? IEntryImageInformation.Mime => PictureMime;
 #nullable disable
 
@@ -40,6 +40,7 @@ public class ReleaseEventSeriesContract : IEntryImageInformation, IEntryWithIntI
 		Id = series.Id;
 		Name = series.TranslatedName[languagePreference];
 		PictureMime = series.PictureMime;
+		PictureRevision = series.PictureRevision;
 		Status = series.Status;
 		UrlSlug = series.UrlSlug;
 		Version = series.Version;
@@ -72,6 +73,11 @@ public class ReleaseEventSeriesContract : IEntryImageInformation, IEntryWithIntI
 
 	[DataMember]
 	public string? PictureMime { get; init; }
+
+	/// <summary>
+	/// Used for the image URL, not serialized.
+	/// </summary>
+	public int? PictureRevision { get; init; }
 
 	[DataMember]
 	public EntryStatus Status { get; init; }

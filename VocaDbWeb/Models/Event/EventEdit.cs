@@ -23,7 +23,7 @@ public class EventEdit : IEntryImageInformation
 	EntryType IEntryImageInformation.EntryType => EntryType.ReleaseEvent;
 	string? IEntryImageInformation.Mime => PictureMime;
 	ImagePurpose IEntryImageInformation.Purpose => ImagePurpose.Main;
-	int? IEntryImageInformation.Revision => null;
+	int? IEntryImageInformation.Revision => PictureRevision;
 #nullable disable
 
 	public EventEdit()
@@ -106,6 +106,8 @@ public class EventEdit : IEntryImageInformation
 	public string? PictureMime { get; set; }
 #nullable disable
 
+	public int? PictureRevision { get; set; }
+
 	[ModelBinder(BinderType = typeof(JsonModelBinder))]
 	public PVContract[] PVs { get; set; }
 
@@ -144,6 +146,7 @@ public class EventEdit : IEntryImageInformation
 			Deleted = contract.Deleted;
 			OldName = contract.Name;
 			PictureMime = contract.PictureMime;
+			PictureRevision = contract.PictureRevision;
 			UrlSlug = contract.UrlSlug;
 			Version = contract.Version;
 		}

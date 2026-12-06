@@ -137,6 +137,7 @@ public class MySettingsModel : IEntryImageInformation
 		Location = user.Location;
 		KnownLanguages = user.KnownLanguages;
 		PictureMime = user.PictureMime;
+		PictureRevision = user.PictureRevision;
 		PreferredVideoService = user.PreferredVideoService;
 		PublicAlbumCollection = user.PublicAlbumCollection;
 		PublicRatings = user.PublicRatings;
@@ -238,10 +239,12 @@ public class MySettingsModel : IEntryImageInformation
 #nullable enable
 	public string? PictureMime { get; init; }
 
+	public int? PictureRevision { get; init; }
+
 	EntryType IEntryImageInformation.EntryType => EntryType.User;
 	string? IEntryImageInformation.Mime => PictureMime;
 	ImagePurpose IEntryImageInformation.Purpose => ImagePurpose.Main;
-	int? IEntryImageInformation.Revision => null;
+	int? IEntryImageInformation.Revision => PictureRevision;
 	int IEntryImageInformation.Version => 0;
 #nullable disable
 

@@ -21,7 +21,7 @@ public class ReleaseEventContract : IReleaseEvent, IEntryImageInformation, IEntr
 	EntryType IEntryImageInformation.EntryType => EntryType.ReleaseEvent;
 	string? IEntryImageInformation.Mime => PictureMime;
 	ImagePurpose IEntryImageInformation.Purpose => ImagePurpose.Main;
-	int? IEntryImageInformation.Revision => null;
+	int? IEntryImageInformation.Revision => PictureRevision;
 #nullable disable
 
 	public ReleaseEventContract()
@@ -45,6 +45,7 @@ public class ReleaseEventContract : IReleaseEvent, IEntryImageInformation, IEntr
 		Id = ev.Id;
 		Name = ev.TranslatedName[languagePreference];
 		PictureMime = ev.PictureMime;
+		PictureRevision = ev.PictureRevision;
 		SongList = ObjectHelper.Convert(ev.SongList, s => new SongListBaseContract(s));
 		Status = ev.Status;
 		UrlSlug = ev.UrlSlug;
@@ -83,6 +84,12 @@ public class ReleaseEventContract : IReleaseEvent, IEntryImageInformation, IEntr
 	public string Name { get; init; }
 
 	public string? PictureMime { get; init; }
+
+	/// <summary>
+	/// Used for the image URL, not serialized.
+	/// </summary>
+	[Newtonsoft.Json.JsonIgnore]
+	public int? PictureRevision { get; init; }
 #nullable disable
 
 	public ReleaseEventSeriesContract Series { get; set; }

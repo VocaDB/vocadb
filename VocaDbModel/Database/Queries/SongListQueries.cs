@@ -117,7 +117,8 @@ public class SongListQueries : QueriesBase<ISongListRepository, SongList>
 	{
 		if (uploadedFile != null)
 		{
-			var thumb = new EntryThumbMain(list, uploadedFile.Mime);
+			var revision = EntryImageRevision.Next(list.Version, list.Thumb?.Revision, list.Thumb.ShouldExist());
+			var thumb = new EntryThumbMain(list, uploadedFile.Mime, revision);
 			list.Thumb = thumb;
 			var thumbGenerator = new ImageThumbGenerator(_imagePersister);
 			thumbGenerator.GenerateThumbsAndMoveImage(uploadedFile.Stream, thumb, SongList.ImageSizes, originalSize: Constants.RestrictedImageOriginalSize);

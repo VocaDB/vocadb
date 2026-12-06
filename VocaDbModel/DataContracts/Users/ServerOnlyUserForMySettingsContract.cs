@@ -26,6 +26,7 @@ public class ServerOnlyUserForMySettingsContract : ServerOnlyUserContract
 		KnownLanguages = user.KnownLanguages.Select(l => new UserKnownLanguageContract(l)).ToArray();
 		Location = user.Options.Location;
 		PictureMime = user.PictureMime;
+		PictureRevision = user.PictureRevision;
 		PublicRatings = user.Options.PublicRatings;
 		ShowChatbox = user.Options.ShowChatbox;
 		Stylesheet = user.Options.Stylesheet;
@@ -53,6 +54,12 @@ public class ServerOnlyUserForMySettingsContract : ServerOnlyUserContract
 
 #nullable enable
 	public string? PictureMime { get; init; }
+
+	/// <summary>
+	/// Used for the image URL, not serialized.
+	/// </summary>
+	[Newtonsoft.Json.JsonIgnore]
+	public int? PictureRevision { get; init; }
 #nullable disable
 
 	public bool PublicRatings { get; init; }

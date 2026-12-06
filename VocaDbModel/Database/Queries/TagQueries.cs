@@ -975,7 +975,8 @@ public class TagQueries : QueriesBase<ITagRepository, Tag>
 				{
 					diff.Picture.Set();
 
-					var thumb = new EntryThumbMain(tag, uploadedImage.Mime);
+					var revision = EntryImageRevision.Next(tag.Version, tag.Thumb?.Revision, tag.Thumb.ShouldExist());
+					var thumb = new EntryThumbMain(tag, uploadedImage.Mime, revision);
 					tag.Thumb = thumb;
 					var thumbGenerator = new ImageThumbGenerator(_imagePersister);
 					thumbGenerator.GenerateThumbsAndMoveImage(uploadedImage.Stream, thumb, Tag.ImageSizes, originalSize: Constants.RestrictedImageOriginalSize);
