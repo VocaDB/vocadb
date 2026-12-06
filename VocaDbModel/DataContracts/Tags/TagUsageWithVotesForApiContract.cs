@@ -23,13 +23,15 @@ public sealed record TagUsageWithVotesForApiContract
 	[DataMember]
 	public UserForApiContract[] Votes { get; init; }
 
-	public TagUsageWithVotesForApiContract(TagUsage usage, ContentLanguagePreference languagePreference, IUserIconFactory userIconFactory)
+	public TagUsageWithVotesForApiContract(TagUsage usage, ContentLanguagePreference languagePreference, IUserIconFactory userIconFactory, bool includeVotes)
 	{
 		Count = usage.Count;
 		Date = usage.Date;
 		Id = usage.Id;
 		Tag = new TagBaseContract(usage.Tag, languagePreference);
 
-		Votes = usage.VotesBase.Select(v => new UserForApiContract(v.User, userIconFactory, UserOptionalFields.MainPicture)).ToArray();
+		Votes = includeVotes
+			? usage.VotesBase.Select(v => new UserForApiContract(v.User, userIconFactory, UserOptionalFields.MainPicture)).ToArray()
+			: Array.Empty<UserForApiContract>();
 	}
 }

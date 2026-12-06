@@ -370,13 +370,31 @@ public class TagQueriesTests
 			_queries.Update(updated, new UploadedFileContract { Mime = MediaTypeNames.Image.Jpeg, Stream = stream });
 		}
 
-		var thumb = new EntryThumb(_tag, MediaTypeNames.Image.Jpeg, ImagePurpose.Main);
+		var thumb = new EntryThumb(_tag, MediaTypeNames.Image.Jpeg, ImagePurpose.Main, revision: 0);
 		_imagePersister.HasImage(thumb, ImageSize.Original).Should().BeTrue("Original image was saved");
 		_imagePersister.HasImage(thumb, ImageSize.SmallThumb).Should().BeTrue("Small thumbnail was saved");
 
 		var archivedVersion = GetArchivedVersion(_tag);
 		archivedVersion.Should().NotBeNull("Archived version was created");
 		archivedVersion.Diff.ChangedFields.Value.Should().Be(TagEditableFields.Picture, "Changed fields");
+	}
+
+	[TestMethod]
+	public void Update_Image_ReplacesPictureWithoutRevision()
+	{
+		_tag.Thumb = new EntryThumbMain(_tag, MediaTypeNames.Image.Png);
+		_tag.Version = 3;
+
+		var updated = new TagForEditForApiContract(_tag, false, _permissionContext, thumbPersister: null);
+		using (var stream = TestImage())
+		{
+			_queries.Update(updated, new UploadedFileContract { Mime = MediaTypeNames.Image.Jpeg, Stream = stream });
+		}
+
+		_tag.Thumb!.Revision.Should().Be(3, "Revision");
+		_tag.Thumb.Mime.Should().Be(MediaTypeNames.Image.Jpeg, "Mime");
+		_imagePersister.HasImage(new EntryThumb(_tag, MediaTypeNames.Image.Jpeg, ImagePurpose.Main, revision: 3), ImageSize.Original)
+			.Should().BeTrue("Original image was saved");
 	}
 
 	[TestMethod]

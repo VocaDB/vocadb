@@ -26,7 +26,7 @@ public class ReleaseEventSeries :
 	string IEntryBase.DefaultName => TranslatedName.Default;
 	string? IEntryImageInformation.Mime => PictureMime;
 	ImagePurpose IEntryImageInformation.Purpose => ImagePurpose.Main;
-	int? IEntryImageInformation.Revision => null;
+	int? IEntryImageInformation.Revision => PictureRevision;
 	INameManager IEntryWithNames.Names => Names;
 	INameManager<EventSeriesName> IEntryWithNames<EventSeriesName>.Names => Names;
 
@@ -118,6 +118,8 @@ public class ReleaseEventSeries :
 	}
 
 	public virtual string? PictureMime { get; set; }
+
+	public virtual int? PictureRevision { get; set; }
 
 	public virtual EntryStatus Status { get; set; }
 

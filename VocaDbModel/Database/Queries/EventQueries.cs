@@ -250,11 +250,11 @@ public class EventQueries : QueriesBase<IEventRepository, ReleaseEvent>
 
 	public EntryWithTagUsagesForApiContract GetEntryWithTagUsages(int eventId)
 	{
-		PermissionContext.VerifyPermission(PermissionToken.RemoveTagUsages);
-		
 		return HandleQuery(session =>
 		{
 			var releaseEvent = session.Load<ReleaseEvent>(eventId);
+			EntryPermissionManager.VerifyAccess(PermissionContext, releaseEvent, EntryPermissionManager.CanRemoveTagUsages);
+
 			return new EntryWithTagUsagesForApiContract(releaseEvent, releaseEvent.Tags.ActiveUsages, LanguagePreference, PermissionContext, _userIconFactory);
 		});
 	}
@@ -788,7 +788,7 @@ public class EventQueries : QueriesBase<IEventRepository, ReleaseEvent>
 	}
 
 	[return: NotNullIfNotNull(nameof(pictureData))]
-	private PictureDataContract? SaveImage(IEntryImageInformation entry, EntryPictureFileContract? pictureData)
+	private PictureDataContract? SaveImage(IEntryImageInformation entry, EntryPictureFileContract? pictureData, int revision)
 	{
 		if (pictureData == null) return null;
 
@@ -796,6 +796,7 @@ public class EventQueries : QueriesBase<IEventRepository, ReleaseEvent>
 
 		pictureData.Id = entry.Id;
 		pictureData.EntryType = entry.EntryType;
+		pictureData.Revision = revision;
 		var thumbGenerator = new ImageThumbGenerator(_imagePersister);
 		thumbGenerator.GenerateThumbsAndMoveImage(pictureData.UploadedFile, pictureData, ReleaseEventSeries.ImageSizes, originalSize: Constants.RestrictedImageOriginalSize);
 		return parsed;
@@ -803,14 +804,18 @@ public class EventQueries : QueriesBase<IEventRepository, ReleaseEvent>
 
 	private void SaveImage(ReleaseEventSeries series, EntryPictureFileContract pictureData)
 	{
-		var parsed = SaveImage((IEntryImageInformation)series, pictureData);
+		var revision = EntryImageRevision.Next(series.Version, series.PictureRevision, ((IEntryImageInformation)series).ShouldExist());
+		var parsed = SaveImage((IEntryImageInformation)series, pictureData, revision);
 		series.PictureMime = parsed.Mime;
+		series.PictureRevision = revision;
 	}
 
 	private void SaveImage(ReleaseEvent ev, EntryPictureFileContract pictureData)
 	{
-		var parsed = SaveImage((IEntryImageInformation)ev, pictureData);
+		var revision = EntryImageRevision.Next(ev.Version, ev.PictureRevision, ((IEntryImageInformation)ev).ShouldExist());
+		var parsed = SaveImage((IEntryImageInformation)ev, pictureData, revision);
 		ev.PictureMime = parsed.Mime;
+		ev.PictureRevision = revision;
 	}
 
 	public int UpdateSeries(ReleaseEventSeriesForEditForApiContract contract, EntryPictureFileContract? pictureData)

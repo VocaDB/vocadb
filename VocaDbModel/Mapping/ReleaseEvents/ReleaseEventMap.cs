@@ -19,6 +19,7 @@ public class ReleaseEventMap : ClassMap<ReleaseEvent>
 		Map(m => m.Deleted).Not.Nullable();
 		Map(m => m.Description).Length(4000).Not.Nullable();
 		Map(m => m.PictureMime).Length(32).Nullable();
+		Map(m => m.PictureRevision).Nullable();
 		Map(m => m.SeriesNumber).Not.Nullable();
 		Map(m => m.SeriesSuffix).Length(50).Not.Nullable();
 		Map(m => m.Status).Not.Nullable();

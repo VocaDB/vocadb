@@ -1,5 +1,6 @@
 #nullable disable
 
+using System.Net.Mime;
 using VocaDb.Model.Database.Queries;
 using VocaDb.Model.DataContracts;
 using VocaDb.Model.DataContracts.Artists;
@@ -7,7 +8,9 @@ using VocaDb.Model.DataContracts.ReleaseEvents;
 using VocaDb.Model.Domain.Activityfeed;
 using VocaDb.Model.Domain.Albums;
 using VocaDb.Model.Domain.Artists;
+using VocaDb.Model.Domain;
 using VocaDb.Model.Domain.Globalization;
+using VocaDb.Model.Domain.Images;
 using VocaDb.Model.Domain.ReleaseEvents;
 using VocaDb.Model.Domain.Security;
 using VocaDb.Model.Domain.Users;
@@ -28,6 +31,7 @@ public class EventQueriesTests
 {
 	private Album _album;
 	private ReleaseEvent _existingEvent;
+	private InMemoryImagePersister _imageStore;
 	private readonly FakeUserMessageMailer _mailer = new();
 	private FakePermissionContext _permissionContext;
 	private FakeEventRepository _repository;
@@ -44,6 +48,16 @@ public class EventQueriesTests
 	private ReleaseEventForEditForApiContract Contract(ReleaseEvent releaseEvent)
 	{
 		return new ReleaseEventForEditForApiContract(releaseEvent, ContentLanguagePreference.Default, _permissionContext, allSeries: null!, thumbPersister: null);
+	}
+
+	private static EntryPictureFileContract Picture(Stream stream)
+	{
+		return new EntryPictureFileContract(stream, MediaTypeNames.Image.Jpeg, (int)stream.Length, ImagePurpose.Main);
+	}
+
+	private bool HasImage(IEntryBase entry, int revision, ImageSize size)
+	{
+		return _imageStore.HasImage(new EntryThumbMain(entry, MediaTypeNames.Image.Jpeg, revision), size);
 	}
 
 	private LocalizedStringWithIdContract[] Names(string name)
@@ -71,7 +85,7 @@ public class EventQueriesTests
 		_user = CreateEntry.User(group: UserGroupId.Trusted);
 		_repository.Save(_user);
 		_permissionContext = new FakePermissionContext(_user);
-		var imageStore = new InMemoryImagePersister();
+		var imageStore = _imageStore = new InMemoryImagePersister();
 		_queries = new EventQueries(
 			_repository,
 			new FakeEntryLinkFactory(),
@@ -216,6 +230,19 @@ public class EventQueriesTests
 	}
 
 	[TestMethod]
+	public async Task Update_Picture()
+	{
+		_existingEvent.Version = 2;
+		_existingEvent.PictureMime = MediaTypeNames.Image.Png;
+
+		using var stream = ResourceHelper.TestImage();
+		await _queries.Update(Contract(_existingEvent), Picture(stream));
+
+		_existingEvent.PictureRevision.Should().Be(2, "Revision");
+		HasImage(_existingEvent, 2, ImageSize.Original).Should().BeTrue("Original was saved");
+	}
+
+	[TestMethod]
 	public async Task Update_ChangeSeriesSuffix()
 	{
 		var contract = new ReleaseEventForEditForApiContract(_existingEvent, ContentLanguagePreference.Default, _permissionContext, allSeries: null!, thumbPersister: null);
@@ -327,6 +354,19 @@ public class EventQueriesTests
 		_repository.List<ReleaseEventSeries>().Count.Should().Be(2, "Number of series in repo");
 		seriesFromRepo.Should().NotBeNull("Series was loaded successfully");
 		seriesFromRepo.TranslatedName.Default.Should().Be("Comiket", "Name was updated");
+	}
+
+	[TestMethod]
+	public void UpdateSeries_Picture()
+	{
+		_series.Version = 4;
+		var contract = new ReleaseEventSeriesForEditForApiContract(_series, ContentLanguagePreference.English, _permissionContext, thumbPersister: null);
+		using var stream = ResourceHelper.TestImage();
+
+		_queries.UpdateSeries(contract, Picture(stream));
+
+		_series.PictureRevision.Should().Be(4, "Revision");
+		HasImage(_series, 4, ImageSize.Original).Should().BeTrue("Original was saved");
 	}
 
 	/// <summary>

@@ -153,8 +153,29 @@ public class SongListQueriesTests
 
 		var songList = _repository.Load(id);
 
-		var thumb = new EntryThumb(songList, MediaTypeNames.Image.Jpeg, ImagePurpose.Main);
+		var thumb = new EntryThumb(songList, MediaTypeNames.Image.Jpeg, ImagePurpose.Main, revision: 0);
 		_imagePersister.HasImage(thumb, ImageSize.Original).Should().BeTrue("Original image was saved");
 		_imagePersister.HasImage(thumb, ImageSize.SmallThumb).Should().BeTrue("Thumbnail was saved");
+	}
+
+	[TestMethod]
+	public void Update_Image_ExistingList()
+	{
+		int id;
+		using (var stream = TestImage())
+		{
+			id = _queries.UpdateSongList(_songListContract, new UploadedFileContract { Mime = MediaTypeNames.Image.Jpeg, Stream = stream });
+		}
+
+		var songList = _repository.Load(id);
+		_songListContract.Id = id;
+		using (var stream = TestImage())
+		{
+			_queries.UpdateSongList(_songListContract, new UploadedFileContract { Mime = MediaTypeNames.Image.Jpeg, Stream = stream });
+		}
+
+		songList.Thumb.Revision.Should().Be(1, "Revision");
+		_imagePersister.HasImage(new EntryThumb(songList, MediaTypeNames.Image.Jpeg, ImagePurpose.Main, revision: 1), ImageSize.SmallThumb)
+			.Should().BeTrue("Thumbnail was saved");
 	}
 }
