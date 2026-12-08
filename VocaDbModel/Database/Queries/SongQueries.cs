@@ -1144,6 +1144,15 @@ public class SongQueries : QueriesBase<ISongRepository, Song>
 		});
 	}
 
+	public void VerifyCanUploadMedia(int songId)
+	{
+		HandleQuery(ctx =>
+		{
+			EntryPermissionManager.VerifyAccess(PermissionContext, ctx.Load(songId), EntryPermissionManager.CanUploadMedia);
+			return true;
+		});
+	}
+
 	public PVContract PVForSongAndService(int songId, PVService service)
 	{
 		return HandleQuery(ctx =>
