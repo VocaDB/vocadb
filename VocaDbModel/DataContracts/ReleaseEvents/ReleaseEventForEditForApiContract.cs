@@ -109,7 +109,7 @@ public sealed record ReleaseEventForEditForApiContract
 	)
 	{
 		AllSeries = allSeries;
-		Artists = releaseEvent.AllArtists
+		Artists = releaseEvent.Artists
 			.Select(a => new ArtistForEventContract(a, languagePreference))
 			.OrderBy(a => a.Artist is not null ? a.Artist.Name : a.Name)
 			.ToArray();
