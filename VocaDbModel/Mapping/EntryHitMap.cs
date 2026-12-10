@@ -13,7 +13,7 @@ public class EntryHitMap<THit, TEntry> : ClassMap<THit> where THit : GenericEntr
 		ReadOnly();
 
 		Map(m => m.Agent).Not.Nullable();
-		Map(m => m.Date).Not.Nullable().Generated.Always(); ;
+		Map(m => m.Date).Not.Nullable();
 		References(m => m.Entry).Not.Nullable().Column(ClassConventions.EscapeColumn(typeof(TEntry).Name));
 	}
 }
