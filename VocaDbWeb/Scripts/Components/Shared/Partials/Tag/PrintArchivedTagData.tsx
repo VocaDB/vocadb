@@ -59,6 +59,12 @@ export const PrintArchivedTagData = React.memo(
 							valGetter={(data): React.ReactNode => data.descriptionEng}
 						/>
 						{/* eslint-disable-next-line react/jsx-pascal-case */}
+						<DataRow_ComparedVersionsContract
+							name="Picture source" /* LOC */
+							comparedVersions={comparedTags}
+							valGetter={(data): React.ReactNode => data.thumbSource}
+						/>
+						{/* eslint-disable-next-line react/jsx-pascal-case */}
 						<ObjectRefList_ComparedVersionsContract
 							name="Related tags" /* LOC */
 							comparedVersions={comparedTags}

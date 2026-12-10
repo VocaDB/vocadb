@@ -20,6 +20,7 @@ export interface TagForEditContract {
 	names: LocalizedStringWithIdContract[];
 	newTargets: string[];
 	parent?: TagBaseContract;
+	thumbSource?: string;
 	relatedTags: TagBaseContract[];
 	status: EntryStatus;
 	targets: TagTargetTypes;

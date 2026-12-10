@@ -12,6 +12,7 @@ export interface ArchivedTagContract {
 	id: number;
 	names: LocalizedStringContract[];
 	parent?: ObjectRefContract;
+	thumbSource?: string;
 	relatedTags?: ObjectRefContract[];
 	targets: TagTargetTypes;
 	thumbMime?: string;

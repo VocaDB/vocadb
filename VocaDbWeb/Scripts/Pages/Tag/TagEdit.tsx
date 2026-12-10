@@ -346,6 +346,19 @@ const TagEditLayout = observer(
 											name="thumbPicUpload"
 											ref={thumbPicUploadRef}
 										/>
+										<div>
+											<input
+												type="text"
+												maxLength={500}
+												placeholder="Source (optional)" /* LOC */
+												value={tagEditStore.thumbSource}
+												onChange={(e): void =>
+													runInAction(() => {
+														tagEditStore.thumbSource = e.target.value;
+													})
+												}
+											/>
+										</div>
 									</div>
 								</div>
 							</div>
