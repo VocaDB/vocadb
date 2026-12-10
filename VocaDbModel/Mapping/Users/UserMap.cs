@@ -120,7 +120,7 @@ public class AlbumForUserMap : ClassMap<AlbumForUser>
 
 		Map(m => m.MediaType).Not.Nullable();
 		Map(m => m.PurchaseStatus).Not.Nullable();
-		Map(m => m.Rating).Not.Nullable();
+		Map(m => m.Rating).CustomSqlType("decimal(3,1)").Not.Nullable();
 
 		References(m => m.Album).Not.Nullable().UniqueKey("IX_AlbumsForUsers");
 		References(m => m.User).Not.Nullable().UniqueKey("IX_AlbumsForUsers");
