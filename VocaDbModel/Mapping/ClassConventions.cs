@@ -2,6 +2,7 @@
 
 using FluentNHibernate.Conventions;
 using FluentNHibernate.Conventions.Instances;
+using VocaDb.Model.Service;
 
 namespace VocaDb.Model.Mapping;
 
@@ -12,7 +13,7 @@ public class ClassConventions : IClassConvention, IIdConvention, IReferenceConve
 	public void Apply(IClassInstance instance)
 	{
 		instance.Cache.ReadWrite();
-		instance.Schema("dbo");
+		instance.Schema(DatabaseConfiguration.DefaultSchema);
 		instance.Table(instance.EntityType.Name + "s");
 	}
 
