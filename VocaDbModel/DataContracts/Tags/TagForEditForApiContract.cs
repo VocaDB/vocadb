@@ -36,6 +36,9 @@ public sealed record TagForEditForApiContract
 	public EntryThumbForApiContract? MainPicture { get; init; }
 
 	[DataMember]
+	public string? ThumbSource { get; init; }
+
+	[DataMember]
 	public string Name { get; init; }
 
 	[DataMember]
@@ -88,7 +91,7 @@ public sealed record TagForEditForApiContract
 		HideFromSuggestions = tag.HideFromSuggestions;
 		Id = tag.Id;
 		MainPicture = tag.Thumb is not null && thumbPersister is not null
-			? (userContext.HasPermission(PermissionToken.ViewCoverArtImages) ? new EntryThumbForApiContract(tag.Thumb, thumbPersister) : null)
+			? (userContext.HasPermission(PermissionToken.ViewCoverArtImages) ? new EntryThumbForApiContract(tag.Thumb, thumbPersister) { Source = tag.Thumb.Source } : null)
 			: null;
 		Name = tag.TranslatedName[userContext.LanguagePreference];
 		Names = tag.Names

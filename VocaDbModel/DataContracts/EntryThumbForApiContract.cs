@@ -77,6 +77,9 @@ public class EntryThumbForApiContract
 #nullable enable
 	[DataMember(EmitDefaultValue = false)]
 	public string? Name { get; init; }
+
+	[DataMember(EmitDefaultValue = false)]
+	public string? Source { get; init; }
 #nullable disable
 
 	/// <summary>
