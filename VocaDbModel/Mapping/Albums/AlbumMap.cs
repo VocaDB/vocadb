@@ -1,6 +1,7 @@
 #nullable disable
 
 using FluentNHibernate.Mapping;
+using VocaDb.Model.Service;
 using VocaDb.Model.Domain.Albums;
 using VocaDb.Model.Domain.Artists;
 
@@ -104,7 +105,7 @@ public class ArtistForAlbumMap : ClassMap<ArtistForAlbum>
 {
 	public ArtistForAlbumMap()
 	{
-		Schema("dbo");
+		Schema(DatabaseConfiguration.DefaultSchema);
 		Table("ArtistsForAlbums");
 		Cache.ReadWrite();
 
