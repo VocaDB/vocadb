@@ -469,6 +469,22 @@ const TagDetailsLayout = observer(
 						)}
 
 						<div className="media-body">
+							{tag.mainPicture?.source && (
+								<p className="text-muted">
+									Picture source{/* LOC */}:{' '}
+									{/^https?:\/\//i.test(tag.mainPicture.source) ? (
+										<a
+											href={tag.mainPicture.source}
+											target="_blank"
+											rel="noopener noreferrer nofollow"
+										>
+											{tag.mainPicture.source}
+										</a>
+									) : (
+										tag.mainPicture.source
+									)}
+								</p>
+							)}
 							{tag.description.original && (
 								<div className="entry-description">
 									<EnglishTranslatedString

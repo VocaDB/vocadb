@@ -31,6 +31,7 @@ export class TagEditStore {
 	@observable hideFromSuggestions: boolean;
 	readonly names: NamesEditStore;
 	@observable parent: BasicEntryLinkStore<TagBaseContract>;
+	@observable thumbSource: string;
 	@observable relatedTags: TagBaseContract[];
 	@observable status: EntryStatus;
 	@observable submitting = false;
@@ -75,6 +76,7 @@ export class TagEditStore {
 		this.hideFromSuggestions = contract.hideFromSuggestions;
 		this.names = NamesEditStore.fromContracts(contract.names);
 		this.parent.id = contract.parent?.id;
+		this.thumbSource = contract.mainPicture?.source ?? '';
 		this.relatedTags = contract.relatedTags;
 		this.status = contract.status;
 		this.targets = contract.targets;
@@ -134,6 +136,7 @@ export class TagEditStore {
 					name: '',
 					names: this.names.toContracts(),
 					parent: this.parent.entry,
+					thumbSource: this.thumbSource,
 					relatedTags: this.relatedTags,
 					status: this.status,
 					targets: this.targets,
