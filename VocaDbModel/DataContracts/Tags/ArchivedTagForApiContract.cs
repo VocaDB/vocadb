@@ -29,6 +29,9 @@ public sealed record ArchivedTagForApiContract
 	public required ObjectRefContract? Parent { get; set; }
 
 	[DataMember]
+	public required string? ThumbSource { get; init; }
+
+	[DataMember]
 	public required ObjectRefContract[]? RelatedTags { get; set; }
 
 	[DataMember]
@@ -54,6 +57,9 @@ public sealed record ArchivedTagForApiContract
 			Id = contract.Id,
 			Names = contract.Names,
 			Parent = contract.Parent,
+			ThumbSource = permissionContext.HasPermission(PermissionToken.ViewCoverArtImages)
+				? contract.ThumbSource
+				: null,
 			RelatedTags = contract.RelatedTags,
 			Targets = contract.Targets,
 			ThumbMime = permissionContext.HasPermission(PermissionToken.ViewCoverArtImages)

@@ -971,15 +971,22 @@ public class TagQueries : QueriesBase<ITagRepository, Tag>
 
 			if (PermissionContext.HasPermission(PermissionToken.ViewCoverArtImages))
 			{
+				var thumbSource = string.IsNullOrWhiteSpace(contract.ThumbSource) ? null : contract.ThumbSource.Trim();
+
 				if (uploadedImage != null)
 				{
 					diff.Picture.Set();
 
 					var revision = EntryImageRevision.Next(tag.Version, tag.Thumb?.Revision, tag.Thumb.ShouldExist());
-					var thumb = new EntryThumbMain(tag, uploadedImage.Mime, revision);
+					var thumb = new EntryThumbMain(tag, uploadedImage.Mime, revision) { Source = thumbSource };
 					tag.Thumb = thumb;
 					var thumbGenerator = new ImageThumbGenerator(_imagePersister);
 					thumbGenerator.GenerateThumbsAndMoveImage(uploadedImage.Stream, thumb, Tag.ImageSizes, originalSize: Constants.RestrictedImageOriginalSize);
+				}
+				else if (tag.Thumb is not null && tag.Thumb.Source != thumbSource)
+				{
+					diff.Picture.Set();
+					tag.Thumb.Source = thumbSource;
 				}
 			}
 

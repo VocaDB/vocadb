@@ -398,6 +398,49 @@ public class TagQueriesTests
 	}
 
 	[TestMethod]
+	public void Update_ThumbSource_WithoutUpload()
+	{
+		_tag.Thumb = new EntryThumbMain(_tag, MediaTypeNames.Image.Png);
+
+		var updated = new TagForEditForApiContract(_tag, false, _permissionContext, thumbPersister: null) with { ThumbSource = "https://example.com/art" };
+		_queries.Update(updated, null);
+
+		_tag.Thumb.Source.Should().Be("https://example.com/art", "Source");
+		GetArchivedVersion(_tag)!.Diff.ChangedFields.Value.Should().Be(TagEditableFields.Picture, "Changed fields");
+	}
+
+	[TestMethod]
+	public void Update_ThumbSource_Unchanged()
+	{
+		_tag.Thumb = new EntryThumbMain(_tag, MediaTypeNames.Image.Png) { Source = "same" };
+
+		var updated = new TagForEditForApiContract(_tag, false, _permissionContext, thumbPersister: null) with { ThumbSource = "same" };
+		_queries.Update(updated, null);
+
+		GetArchivedVersion(_tag)!.Diff.ChangedFields.Value.Should().Be(TagEditableFields.Nothing, "Changed fields");
+	}
+
+	[TestMethod]
+	public void Update_ThumbSource_EmptyClearsSource()
+	{
+		_tag.Thumb = new EntryThumbMain(_tag, MediaTypeNames.Image.Png) { Source = "old" };
+
+		var updated = new TagForEditForApiContract(_tag, false, _permissionContext, thumbPersister: null) with { ThumbSource = "  " };
+		_queries.Update(updated, null);
+
+		_tag.Thumb.Source.Should().BeNull("Source");
+	}
+
+	[TestMethod]
+	public void Update_ThumbSource_NoPicture()
+	{
+		var updated = new TagForEditForApiContract(_tag, false, _permissionContext, thumbPersister: null) with { ThumbSource = "source" };
+		_queries.Update(updated, null);
+
+		_tag.Thumb.Should().BeNull("No picture, so no source");
+	}
+
+	[TestMethod]
 	public void Update_Name()
 	{
 		var updated = new TagForEditForApiContract(_tag, false, _permissionContext, thumbPersister: null);

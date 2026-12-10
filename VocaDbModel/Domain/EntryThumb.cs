@@ -6,6 +6,8 @@ namespace VocaDb.Model.Domain;
 
 public class EntryThumb : IEntryImageInformation
 {
+	public const int MaxSourceLength = 500;
+
 #nullable enable
 	public static EntryThumb? Create<T>(T? entry) where T : class, IEntryBase, IEntryImageInformation
 	{
@@ -46,6 +48,8 @@ public class EntryThumb : IEntryImageInformation
 	public int? Revision { get; set; }
 
 #nullable enable
+	public string? Source { get; set; }
+
 	public override string ToString()
 	{
 		return $"Thumbnail for {Entry}.";

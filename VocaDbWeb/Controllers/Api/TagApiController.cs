@@ -430,6 +430,9 @@ public class TagApiController : ApiController
 				if (contract.WebLinks is null)
 					throw new InvalidFormException("WebLinks list was null");
 				
+				if (contract.ThumbSource?.Trim().Length > EntryThumb.MaxSourceLength)
+					throw new InvalidFormException($"Picture source can be at most {EntryThumb.MaxSourceLength} characters");
+
 				string[] possibleTagTargetTypes = {"album", "artist", "releaseevent", "song", "voicesynthesizer", "all"};
 				
 				// TODO: Filter by allowed types (server config)

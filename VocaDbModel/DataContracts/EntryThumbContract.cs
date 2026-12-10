@@ -24,6 +24,7 @@ public class EntryThumbContract : IEntryImageInformation
 		_purpose = entryThumb.Purpose;
 		Version = entryThumb.Version;
 		Revision = entryThumb.Revision;
+		Source = entryThumb.Source;
 	}
 
 	[DataMember]
@@ -40,4 +41,7 @@ public class EntryThumbContract : IEntryImageInformation
 	public int Version { get; init; }
 
 	public int? Revision { get; init; }
+
+	[DataMember]
+	public string Source { get; init; }
 }
