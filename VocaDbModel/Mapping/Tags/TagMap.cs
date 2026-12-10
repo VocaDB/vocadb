@@ -64,6 +64,7 @@ public class TagMap : ClassMap<Tag>
 		{
 			c.Map(m => m.Mime).Column("ThumbMime").Length(30);
 			c.Map(m => m.Revision).Column("ThumbRevision").Nullable();
+			c.Map(m => m.Source).Column("ThumbSource").Length(EntryThumb.MaxSourceLength).Nullable();
 			c.ParentReference(m => m.Entry);
 		});
 

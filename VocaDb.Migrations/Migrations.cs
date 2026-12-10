@@ -7,6 +7,15 @@ using FluentMigrator;
 
 namespace VocaDb.Migrations;
 
+[Migration(2026_12_10_0000)]
+public class AddThumbSourceToTags : AutoReversingMigration
+{
+	public override void Up()
+	{
+		Create.Column("ThumbSource").OnTable(TableNames.Tags).AsString(500).Nullable();
+	}
+}
+
 [Migration(2026_12_06_0000)]
 public class AddOtherPictureRevisions : AutoReversingMigration
 {
