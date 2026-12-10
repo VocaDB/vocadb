@@ -23,7 +23,7 @@ public class AlbumMap : ClassMap<Album>
 		Map(m => m.PersonalDescriptionText).Nullable();
 		Map(m => m.RatingAverageInt).Column("[RatingAverage]").Not.Nullable();
 		Map(m => m.RatingCount).Not.Nullable();
-		Map(m => m.RatingTotal).Not.Nullable();
+		Map(m => m.RatingTotal).CustomSqlType("decimal(9,1)").Not.Nullable();
 		Map(m => m.Status).Not.Nullable();
 		Map(m => m.CommentsLocked).Not.Nullable();
 		Map(m => m.Version).Not.Nullable();
