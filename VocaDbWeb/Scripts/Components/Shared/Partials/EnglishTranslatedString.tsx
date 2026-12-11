@@ -69,7 +69,7 @@ export const EnglishTranslatedString = observer(
 
 		return string.english ? (
 			<div>
-				<ul className="nav nav-pills pull-right no-margin">
+				<ul className="nav nav-pills">
 					<li
 						className={classNames(
 							!englishTranslatedStringStore.showTranslatedDescription &&
