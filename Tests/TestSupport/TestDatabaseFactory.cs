@@ -11,9 +11,42 @@ namespace VocaDb.Tests.TestSupport;
 
 public class TestDatabaseFactory
 {
+	/// <summary>
+	/// Overrides the connection string of the test database. By default it comes from testhost.dll.config.
+	/// </summary>
+	private const string ConnectionStringVariable = "VOCADB_TEST_CONNECTION";
+
+	/// <summary>
+	/// Overrides the "DatabaseProvider" app setting ("SqlServer" or "PostgreSQL") of testhost.dll.config.
+	/// </summary>
+	private const string ProviderVariable = "VOCADB_TEST_PROVIDER";
+
+	static TestDatabaseFactory()
+	{
+		var provider = Environment.GetEnvironmentVariable(ProviderVariable);
+		if (!string.IsNullOrEmpty(provider))
+		{
+			ConfigurationManager.AppSettings["DatabaseProvider"] = provider;
+		}
+	}
+
+	private static string GetConnectionString(string connectionStringName)
+	{
+		var connectionString = Environment.GetEnvironmentVariable(ConnectionStringVariable);
+		return !string.IsNullOrEmpty(connectionString)
+			? connectionString
+			: ConfigurationManager.ConnectionStrings[connectionStringName].ConnectionString;
+	}
+
+	private static FluentNHibernate.Cfg.FluentConfiguration Configure(string connectionStringName)
+	{
+		return DatabaseConfiguration.Configure(connectionStringName, useSysCache: false)
+			.ExposeConfiguration(cfg => cfg.SetProperty(NHibernate.Cfg.Environment.ConnectionString, GetConnectionString(connectionStringName)));
+	}
+
 	private void RunSql(string connectionStringName, Action<SqlConnection> func)
 	{
-		var connectionString = ConfigurationManager.ConnectionStrings[connectionStringName].ConnectionString;
+		var connectionString = GetConnectionString(connectionStringName);
 
 		using var connection = new SqlConnection(connectionString);
 		connection.Open();
@@ -79,7 +112,7 @@ public class TestDatabaseFactory
 		return;
 #endif
 
-		var connectionString = ConfigurationManager.ConnectionStrings[connectionStringName].ConnectionString;
+		var connectionString = GetConnectionString(connectionStringName);
 		using var connection = new NpgsqlConnection(connectionString);
 		connection.Open();
 		using (var command = new NpgsqlCommand(@"
@@ -97,12 +130,12 @@ public class TestDatabaseFactory
 		if (DatabaseConfiguration.IsPostgres)
 		{
 			// Tests are not rolled back on PostgreSQL yet: NHibernate cannot start its own transaction inside the ambient TransactionScope.
-			var pgConfig = DatabaseConfiguration.Configure(testDatabaseConnectionString, useSysCache: false);
+			var pgConfig = Configure(testDatabaseConnectionString);
 			pgConfig.ExposeConfiguration(cfg => cfg.SetProperty(NHibernate.Cfg.Environment.TransactionStrategy, typeof(NHibernate.Transaction.AdoNetTransactionFactory).AssemblyQualifiedName));
 			pgConfig.ExposeConfiguration(cfg => RecreatePostgresSchema(cfg, testDatabaseConnectionString));
 			return DatabaseConfiguration.BuildSessionFactory(pgConfig);
 		}
-		var config = DatabaseConfiguration.Configure(testDatabaseConnectionString, useSysCache: false);
+		var config = Configure(testDatabaseConnectionString);
 
 		// Database schemas need to be created BEFORE NHibernate schema export.
 		CreateSchemas(testDatabaseConnectionString);
