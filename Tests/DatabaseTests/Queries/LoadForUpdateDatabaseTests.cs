@@ -32,6 +32,12 @@ public class LoadForUpdateDatabaseTests
 		_userContext = new FakePermissionContext(new ServerOnlyUserWithPermissionsContract(Db.UserWithEditPermissions, ContentLanguagePreference.Default));
 	}
 
+	[TestCleanup]
+	public void Cleanup()
+	{
+		TestContainerManager.ResetDatabase();
+	}
+
 	private static int CreateSong()
 	{
 		using var session = SessionFactory.OpenSession();

@@ -12,8 +12,10 @@ using VocaDb.Model.Domain.Security;
 using VocaDb.Model.Domain.Songs;
 using VocaDb.Model.Domain.Tags;
 using VocaDb.Model.Domain.Users;
+using VocaDb.Model.Service.Helpers;
 using VocaDb.Model.Service.Security;
 using VocaDb.Tests.TestData;
+using VocaDb.Tests.TestSupport;
 
 namespace VocaDb.Tests.DatabaseTests;
 
@@ -59,9 +61,23 @@ public class TestDatabase
 	public Webhook Webhook3 { get; private set; }
 	public Webhook Webhook4 { get; private set; }
 
+	private readonly ISessionFactory _sessionFactory;
+
 	public TestDatabase(ISessionFactory sessionFactory)
 	{
-		Seed(sessionFactory);
+		_sessionFactory = sessionFactory;
+		Reset();
+	}
+
+	/// <summary>
+	/// Removes everything the tests have saved and seeds the test data again.
+	/// Identity counters restart, so the re-seeded entities get the same ids as before.
+	/// </summary>
+	public void Reset()
+	{
+		TestDatabaseFactory.ClearData(_sessionFactory);
+		DatabaseHelper.ClearSecondLevelCache(_sessionFactory);
+		Seed(_sessionFactory);
 	}
 
 	private void Seed(ISessionFactory sessionFactory)
