@@ -2,6 +2,7 @@
 
 using System.Configuration;
 using System.Data.SqlClient;
+using Npgsql;
 using NHibernate;
 using NHibernate.Tool.hbm2ddl;
 using VocaDb.Model.Service;
@@ -72,9 +73,35 @@ public class TestDatabaseFactory
 		});
 	}
 
+	private void RecreatePostgresSchema(NHibernate.Cfg.Configuration cfg, string connectionStringName)
+	{
+#if !DEBUG
+		return;
+#endif
+
+		var connectionString = ConfigurationManager.ConnectionStrings[connectionStringName].ConnectionString;
+		using var connection = new NpgsqlConnection(connectionString);
+		connection.Open();
+		using (var command = new NpgsqlCommand(@"
+			DROP SCHEMA IF EXISTS public, dbo, mikudb, discussions CASCADE;
+			CREATE SCHEMA public; CREATE SCHEMA mikudb; CREATE SCHEMA discussions;", connection))
+		{
+			command.ExecuteNonQuery();
+		}
+		new SchemaExport(cfg).Execute(false, true, false, connection, null);
+	}
+
 	public ISessionFactory BuildTestSessionFactory()
 	{
 		var testDatabaseConnectionString = "LocalDB";
+		if (DatabaseConfiguration.IsPostgres)
+		{
+			// Tests are not rolled back on PostgreSQL yet: NHibernate cannot start its own transaction inside the ambient TransactionScope.
+			var pgConfig = DatabaseConfiguration.Configure(testDatabaseConnectionString, useSysCache: false);
+			pgConfig.ExposeConfiguration(cfg => cfg.SetProperty(NHibernate.Cfg.Environment.TransactionStrategy, typeof(NHibernate.Transaction.AdoNetTransactionFactory).AssemblyQualifiedName));
+			pgConfig.ExposeConfiguration(cfg => RecreatePostgresSchema(cfg, testDatabaseConnectionString));
+			return DatabaseConfiguration.BuildSessionFactory(pgConfig);
+		}
 		var config = DatabaseConfiguration.Configure(testDatabaseConnectionString, useSysCache: false);
 
 		// Database schemas need to be created BEFORE NHibernate schema export.
