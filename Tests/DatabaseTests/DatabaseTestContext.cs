@@ -1,10 +1,7 @@
 #nullable disable
 
-using System.Transactions;
 using Autofac;
-using NHibernate;
 using VocaDb.Model.Database.Repositories;
-using VocaDb.Model.Service.Helpers;
 using VocaDb.Tests.TestSupport;
 
 namespace VocaDb.Tests.DatabaseTests;
@@ -13,75 +10,51 @@ public class DatabaseTestContext<TTarget>
 {
 	private IContainer Container => TestContainerManager.Container;
 
+	/// <summary>
+	/// Runs the test and then restores the database to its seeded state.
+	/// The test commits its changes like the application does.
+	/// </summary>
 	public void RunTest(Action<TTarget> func)
 	{
-		// Make sure session factory is built outside of transaction
-		Container.Resolve<ISessionFactory>();
-
-		// Wrap inside transaction scope to make the test atomic
-		using (new TransactionScope())
-		using (var lifetimeScope = Container.BeginLifetimeScope())
+		RunTest<object>(target =>
 		{
-			var target = lifetimeScope.Resolve<TTarget>();
-
 			func(target);
-
-			DatabaseHelper.ClearSecondLevelCache(lifetimeScope.Resolve<ISessionFactory>());
-		}
+			return null;
+		});
 	}
 
 	public async Task RunTestAsync(Func<TTarget, Task> func)
 	{
-		// Make sure session factory is built outside of transaction
-		Container.Resolve<ISessionFactory>();
-
-		// Wrap inside transaction scope to make the test atomic
-		using (new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
-		using (var lifetimeScope = Container.BeginLifetimeScope())
+		await RunTestAsync<object>(async target =>
 		{
-			var target = lifetimeScope.Resolve<TTarget>();
-
 			await func(target);
-
-			DatabaseHelper.ClearSecondLevelCache(lifetimeScope.Resolve<ISessionFactory>());
-		}
+			return null;
+		});
 	}
 
 	public TResult RunTest<TResult>(Func<TTarget, TResult> func)
 	{
-		// Make sure session factory is built outside of transaction
-		Container.Resolve<ISessionFactory>();
-
-		// Wrap inside transaction scope to make the test atomic
-		using (new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
-		using (var lifetimeScope = Container.BeginLifetimeScope())
+		try
 		{
-			var target = lifetimeScope.Resolve<TTarget>();
-
-			var result = func(target);
-
-			DatabaseHelper.ClearSecondLevelCache(lifetimeScope.Resolve<ISessionFactory>());
-
-			return result;
+			using var lifetimeScope = Container.BeginLifetimeScope();
+			return func(lifetimeScope.Resolve<TTarget>());
+		}
+		finally
+		{
+			TestContainerManager.ResetDatabase();
 		}
 	}
 
 	public async Task<TResult> RunTestAsync<TResult>(Func<TTarget, Task<TResult>> func)
 	{
-		// Make sure session factory is built outside of transaction
-		Container.Resolve<ISessionFactory>();
-
-		// Wrap inside transaction scope to make the test atomic
-		using (new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
-		using (var lifetimeScope = Container.BeginLifetimeScope())
+		try
 		{
-			var target = lifetimeScope.Resolve<TTarget>();
-
-			var result = await func(target);
-
-			DatabaseHelper.ClearSecondLevelCache(lifetimeScope.Resolve<ISessionFactory>());
-
-			return result;
+			using var lifetimeScope = Container.BeginLifetimeScope();
+			return await func(lifetimeScope.Resolve<TTarget>());
+		}
+		finally
+		{
+			TestContainerManager.ResetDatabase();
 		}
 	}
 }
@@ -113,6 +86,14 @@ public static class TestContainerManager
 			EnsureContainerInitialized();
 			return s_container;
 		}
+	}
+
+	/// <summary>
+	/// Removes all data saved by a test and seeds the test data again.
+	/// </summary>
+	public static void ResetDatabase()
+	{
+		TestDatabase.Reset();
 	}
 
 	public static TestDatabase TestDatabase
