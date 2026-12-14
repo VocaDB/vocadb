@@ -238,18 +238,20 @@ public class ArtistQueriesTests
 	}
 
 	[TestMethod]
-	public async Task GetCoverPictureThumb()
+	public async Task GetPictureUrl()
 	{
 		var contract = await CallUpdate(ResourceHelper.TestImage());
-		contract.PictureMime = "image/jpeg";
 
-		var result = _queries.GetPictureThumb(contract.Id);
+		var result = _queries.GetPictureUrl(contract.Id, ImageSize.Thumb);
 
-		result.Should().NotBeNull("result");
-		result.Picture.Should().NotBeNull("Picture");
-		result.Picture.Bytes.Should().NotBeNull("Picture content");
-		result.Picture.Mime.Should().Be(contract.PictureMime, "Picture MIME");
-		result.EntryId.Should().Be(contract.Id, "EntryId");
+		result.Should().NotBeNull("URL");
+		result.Url.Should().Be(_imagePersister.GetUrl(_artist.Thumb, ImageSize.Thumb).Url, "URL of the revision");
+	}
+
+	[TestMethod]
+	public void GetPictureUrl_NoPicture()
+	{
+		_queries.GetPictureUrl(_artist.Id, ImageSize.Thumb).Should().BeNull("No URL");
 	}
 
 #nullable enable
@@ -324,7 +326,6 @@ public class ArtistQueriesTests
 		var result = await _queries.RevertToVersion(oldVer.Id);
 
 		var entryFromRepo = _repository.Load<Artist>(result.Id);
-		PictureData.IsNullOrEmpty(entryFromRepo.Picture).Should().BeTrue("Picture data was removed");
 		string.IsNullOrEmpty(entryFromRepo.PictureMime).Should().BeTrue("Picture MIME was removed");
 
 		var lastVersion = entryFromRepo.ArchivedVersionsManager.GetLatestVersion();
@@ -345,8 +346,8 @@ public class ArtistQueriesTests
 		await CallUpdate(ResourceHelper.TestImage2, "image/png"); // Second version, with a different image
 
 		var entryFromRepo = _repository.Load<Artist>(_artist.Id);
-		PictureData.IsNullOrEmpty(entryFromRepo.Picture).Should().BeFalse("Artist has picture");
-		var oldPictureData = entryFromRepo.Picture.Bytes;
+		entryFromRepo.PictureRevision.Should().NotBeNull("Artist has picture");
+		var oldRevision = entryFromRepo.PictureRevision;
 
 		var oldVer = entryFromRepo.ArchivedVersionsManager.GetVersion(original.Version); // Get the first archived version
 		oldVer.Should().NotBeNull("Old version was found");
@@ -356,8 +357,8 @@ public class ArtistQueriesTests
 
 		// Assert
 		entryFromRepo = _repository.Load<Artist>(result.Id);
-		PictureData.IsNullOrEmpty(entryFromRepo.Picture).Should().BeFalse("Artist has picture");
-		entryFromRepo.Picture.Bytes.Should().NotEqual(oldPictureData, "Picture data was updated");
+		entryFromRepo.PictureRevision.Should().Be(oldVer.Version, "Picture revision was restored");
+		entryFromRepo.PictureRevision.Should().NotBe(oldRevision, "Picture was changed");
 		entryFromRepo.PictureMime.Should().Be(MediaTypeNames.Image.Jpeg, "Picture MIME was updated");
 
 		var lastVersion = entryFromRepo.ArchivedVersionsManager.GetLatestVersion();
@@ -400,7 +401,6 @@ public class ArtistQueriesTests
 		await CallUpdate(ResourceHelper.TestImage());
 		var oldVer = _artist.ArchivedVersionsManager.GetLatestVersion();
 		await CallUpdate(ResourceHelper.TestImage2, "image/png");
-		oldVer.Picture = null;
 
 		var result = await _queries.RevertToVersion(oldVer.Id);
 

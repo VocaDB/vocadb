@@ -45,7 +45,6 @@ public class ArchivedArtistVersion : ArchivedObjectVersion, IArchivedObjectVersi
 
 		if (diff.IncludePicture)
 		{
-			Picture = artist.Picture;
 			PictureMime = artist.PictureMime;
 			PictureRevision = artist.PictureRevision;
 		}
@@ -75,14 +74,10 @@ public class ArchivedArtistVersion : ArchivedObjectVersion, IArchivedObjectVersi
 
 	public override IEntryWithNames EntryBase => Artist;
 
-#nullable disable
-	public virtual PictureData Picture { get; set; }
-#nullable enable
-
 	public virtual string? PictureMime { get; set; }
 
 	/// <summary>
-	/// Revision of the picture. Null if the picture is only stored in <see cref="Picture"/>.
+	/// Revision of the picture. Null if the version has no picture.
 	/// </summary>
 	public virtual int? PictureRevision { get; set; }
 

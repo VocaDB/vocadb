@@ -547,31 +547,6 @@ public class AlbumQueries : QueriesBase<IAlbumRepository, Album>
 		return HandleQuery(ctx => Comments(ctx).GetAll(albumId));
 	}
 
-	public EntryForPictureDisplayContract GetCoverPictureThumb(int albumId, ImageSize size = ImageSize.Thumb)
-	{
-		// TODO: this all should be moved to DynamicImageUrlFactory
-		return _repository.HandleQuery(ctx =>
-		{
-			var album = ctx.Load(albumId);
-
-			// If there is no picture, return empty.
-			// Check the MIME type only: album.CoverPictureData would lazy-load the cover blob from the database.
-			if (string.IsNullOrEmpty(album.CoverPictureMime))
-				return EntryForPictureDisplayContract.Create(album, PermissionContext.LanguagePreference);
-
-			// Try to read thumbnail from file system.
-			var data = album.Thumb;
-			if (_imagePersister.HasImage(data, size))
-			{
-				var bytes = _imagePersister.ReadBytes(data, size);
-				return EntryForPictureDisplayContract.Create(album, data.Mime, bytes, PermissionContext.LanguagePreference);
-			}
-
-			// This should return the original image.
-			return EntryForPictureDisplayContract.Create(album, PermissionContext.LanguagePreference);
-		});
-	}
-
 #nullable enable
 	/// <summary>
 	/// Gets the absolute URL of the album's cover picture on the static image host.
@@ -718,9 +693,6 @@ public class AlbumQueries : QueriesBase<IAlbumRepository, Album>
 
 			session.AuditLogger.AuditLog($"Merging {EntryLinkFactory.CreateEntryLink(source)} to {EntryLinkFactory.CreateEntryLink(target)}");
 
-			NHibernateUtil.Initialize(source.CoverPictureData);
-			NHibernateUtil.Initialize(target.CoverPictureData);
-
 			foreach (var n in source.Names.Names.Where(n => !target.HasName(n)))
 			{
 				var name = target.CreateName(n.Value, n.Language);
@@ -816,8 +788,6 @@ public class AlbumQueries : QueriesBase<IAlbumRepository, Album>
 
 			AuditLog($"moving {album} to trash", ctx);
 
-			NHibernateUtil.Initialize(album.CoverPictureData);
-
 			var archived = new ArchivedAlbumContract(album, new AlbumDiff(true));
 			var data = XmlHelper.SerializeToXml(archived);
 			var trashed = new TrashedEntry(album, data, GetLoggedUser(ctx));
@@ -871,20 +841,15 @@ public class AlbumQueries : QueriesBase<IAlbumRepository, Album>
 
 				if (versionWithPic != null)
 				{
-					album.CoverPictureData = versionWithPic.CoverPicture;
 					album.CoverPictureMime = versionWithPic.CoverPictureMime;
 					album.CoverPictureRevision = new ImageThumbGenerator(_imagePersister).RestoreMainPicture(
 						album,
 						versionWithPic.CoverPictureMime,
-						versionWithPic.CoverPictureRevision,
-						versionWithPic.Version,
-						() => versionWithPic.CoverPicture?.Bytes
+						versionWithPic.CoverPictureRevision
 					);
-					versionWithPic.CoverPictureRevision ??= album.CoverPictureRevision;
 				}
 				else
 				{
-					album.CoverPictureData = null;
 					album.CoverPictureMime = null;
 					album.CoverPictureRevision = null;
 				}
@@ -1055,15 +1020,11 @@ public class AlbumQueries : QueriesBase<IAlbumRepository, Album>
 				diff.OriginalRelease.Set();
 			}
 
-			// Required because of a bug in NHibernate
-			NHibernateUtil.Initialize(album.CoverPictureData);
-
 			if (PermissionContext.HasPermission(PermissionToken.ViewCoverArtImages))
 			{
 				if (pictureData != null)
 				{
 					var parsed = ImageHelper.GetOriginal(pictureData.UploadedFile, pictureData.ContentLength, pictureData.Mime);
-					album.CoverPictureData = new PictureData(parsed);
 					album.CoverPictureMime = parsed.Mime;
 					// The version that is archived below
 					album.CoverPictureRevision = album.Version;

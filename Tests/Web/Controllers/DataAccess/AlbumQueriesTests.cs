@@ -222,17 +222,20 @@ public class AlbumQueriesTests
 	}
 
 	[TestMethod]
-	public async Task GetCoverPictureThumb()
+	public async Task GetCoverPictureUrl()
 	{
 		var contract = await CallUpdate(ResourceHelper.TestImage());
 
-		var result = _queries.GetCoverPictureThumb(contract.Id);
+		var result = _queries.GetCoverPictureUrl(contract.Id, ImageSize.Thumb);
 
-		result.Should().NotBeNull("result");
-		result.Picture.Should().NotBeNull("Picture");
-		result.Picture.Bytes.Should().NotBeNull("Picture content");
-		result.Picture.Mime.Should().Be(contract.CoverPictureMime, "Picture MIME");
-		result.EntryId.Should().Be(contract.Id, "EntryId");
+		result.Should().NotBeNull("URL");
+		result.Url.Should().Be(_imagePersister.GetUrl(CoverImage(_album.CoverPictureRevision), ImageSize.Thumb).Url, "URL of the revision");
+	}
+
+	[TestMethod]
+	public void GetCoverPictureUrl_NoPicture()
+	{
+		_queries.GetCoverPictureUrl(_album.Id, ImageSize.Thumb).Should().BeNull("No URL");
 	}
 
 	[TestMethod]
@@ -417,7 +420,6 @@ public class AlbumQueriesTests
 		var result = _queries.RevertToVersion(oldVer.Id);
 
 		var entryFromRepo = _repository.Load<Album>(result.Id);
-		PictureData.IsNullOrEmpty(entryFromRepo.CoverPictureData).Should().BeTrue("Picture data was removed");
 		string.IsNullOrEmpty(entryFromRepo.CoverPictureMime).Should().BeTrue("Picture MIME was removed");
 
 		var lastVersion = entryFromRepo.ArchivedVersionsManager.GetLatestVersion();
@@ -434,7 +436,6 @@ public class AlbumQueriesTests
 		var oldVer = _album.ArchivedVersionsManager.GetLatestVersion();
 		var oldBytes = _imagePersister.ReadBytes(CoverImage(oldVer.Version), ImageSize.Original);
 		await CallUpdate(ResourceHelper.TestImage2);
-		oldVer.CoverPicture = null;
 		_imagePersister.Remove(CoverImage(oldVer.Version), ImageSize.Thumb);
 
 		var result = _queries.RevertToVersion(oldVer.Id);
@@ -449,26 +450,6 @@ public class AlbumQueriesTests
 		lastVersion.Reason.Should().Be(AlbumArchiveReason.Reverted, "Last version archive reason");
 		lastVersion.Diff.Cover.IsChanged.Should().BeTrue("Picture was changed");
 		lastVersion.CoverPictureRevision.Should().Be(oldVer.Version, "Reverted version points to the restored revision");
-	}
-
-	[TestMethod]
-	public async Task Revert_NoPictureRevision()
-	{
-		await CallUpdate(ResourceHelper.TestImage());
-		var oldVer = _album.ArchivedVersionsManager.GetLatestVersion();
-		oldVer.CoverPictureRevision = null;
-		foreach (var size in s_allSizes)
-			_imagePersister.Remove(CoverImage(oldVer.Version), size);
-		await CallUpdate(ResourceHelper.TestImage2);
-
-		var result = _queries.RevertToVersion(oldVer.Id);
-
-		var entryFromRepo = _repository.Load<Album>(result.Id);
-		entryFromRepo.CoverPictureRevision.Should().Be(oldVer.Version, "Picture revision is the restored version");
-		oldVer.CoverPictureRevision.Should().Be(oldVer.Version, "Restored version points to the uploaded picture");
-		_imagePersister.ReadBytes(CoverImage(oldVer.Version), ImageSize.Original).Should().Equal(oldVer.CoverPicture.Bytes, "Original was uploaded from the database");
-		foreach (var size in s_allSizes)
-			_imagePersister.Exists(CoverImage(oldVer.Version), size).Should().BeTrue($"{size} was written");
 	}
 
 	[TestMethod]

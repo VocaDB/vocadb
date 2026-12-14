@@ -249,7 +249,6 @@ public class ArtistQueries : QueriesBase<IArtistRepository, Artist>
 				{
 					var pictureData = contract.PictureData;
 					var parsed = ImageHelper.GetOriginal(pictureData.UploadedFile, pictureData.ContentLength, pictureData.Mime);
-					artist.Picture = new PictureData(parsed);
 					artist.PictureMime = parsed.Mime;
 					// The version that is archived below
 					artist.PictureRevision = artist.Version;
@@ -506,28 +505,6 @@ public class ArtistQueries : QueriesBase<IArtistRepository, Artist>
 		});
 	}
 
-	public EntryForPictureDisplayContract GetPictureThumb(int artistId, ImageSize size = ImageSize.Thumb)
-	{
-		return _repository.HandleQuery(ctx =>
-		{
-			var artist = ctx.Load(artistId);
-
-			// Check the MIME type only: artist.Picture would lazy-load the picture blob from the database.
-			if (string.IsNullOrEmpty(artist.PictureMime))
-				return EntryForPictureDisplayContract.Create(artist, PermissionContext.LanguagePreference);
-
-			var data = artist.Thumb;
-
-			if (_imagePersister.HasImage(data, size))
-			{
-				var bytes = _imagePersister.ReadBytes(data, size);
-				return EntryForPictureDisplayContract.Create(artist, data.Mime, bytes, PermissionContext.LanguagePreference);
-			}
-
-			return EntryForPictureDisplayContract.Create(artist, PermissionContext.LanguagePreference);
-		});
-	}
-
 #nullable enable
 	/// <summary>
 	/// Gets the absolute URL of the artist's main picture on the static image host.
@@ -655,20 +632,15 @@ public class ArtistQueries : QueriesBase<IArtistRepository, Artist>
 
 				if (versionWithPic != null)
 				{
-					artist.Picture = versionWithPic.Picture;
 					artist.PictureMime = versionWithPic.PictureMime;
 					artist.PictureRevision = new ImageThumbGenerator(_imagePersister).RestoreMainPicture(
 						artist,
 						versionWithPic.PictureMime,
-						versionWithPic.PictureRevision,
-						versionWithPic.Version,
-						() => versionWithPic.Picture?.Bytes
+						versionWithPic.PictureRevision
 					);
-					versionWithPic.PictureRevision ??= artist.PictureRevision;
 				}
 				else
 				{
-					artist.Picture = null;
 					artist.PictureMime = null;
 					artist.PictureRevision = null;
 				}
@@ -743,15 +715,11 @@ public class ArtistQueries : QueriesBase<IArtistRepository, Artist>
 				diff.OriginalName.Set();
 			}
 
-			// Required because of a bug in NHibernate
-			NHibernateUtil.Initialize(artist.Picture);
-
 			if (PermissionContext.HasPermission(PermissionToken.ViewCoverArtImages))
 			{
 				if (pictureData != null)
 				{
 					var parsed = ImageHelper.GetOriginal(pictureData.UploadedFile, pictureData.ContentLength, pictureData.Mime);
-					artist.Picture = new PictureData(parsed);
 					artist.PictureMime = parsed.Mime;
 					// The version that is archived below
 					artist.PictureRevision = artist.Version;

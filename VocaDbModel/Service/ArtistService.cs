@@ -67,7 +67,6 @@ public class ArtistService : ServiceBase
 
 			AuditLog($"deleting artist {EntryLinkFactory.CreateEntryLink(a)}{(!string.IsNullOrEmpty(notes) ? " " + notes : string.Empty)}", session);
 
-			NHibernateUtil.Initialize(a.Picture);
 			a.Delete();
 
 			AddEntryEditedEntry(session, a, Domain.Activityfeed.EntryEditEvent.Deleted, null);
@@ -115,13 +114,6 @@ public class ArtistService : ServiceBase
 		});
 	}
 
-	public EntryForPictureDisplayContract GetArchivedArtistPicture(int archivedVersionId)
-	{
-		return HandleQuery(session =>
-			EntryForPictureDisplayContract.Create(
-			session.Load<ArchivedArtistVersion>(archivedVersionId), LanguagePreference));
-	}
-
 	public ArtistContract GetArtist(int id)
 	{
 		return HandleQuery(session => new ArtistContract(session.Load<Artist>(id), LanguagePreference));
@@ -130,17 +122,6 @@ public class ArtistService : ServiceBase
 	public ArtistContract GetArtistWithAdditionalNames(int id)
 	{
 		return HandleQuery(session => new ArtistContract(session.Load<Artist>(id), PermissionContext.LanguagePreference));
-	}
-
-	/// <summary>
-	/// Gets the picture for a <see cref="Artist"/>.
-	/// </summary>
-	/// <param name="id">Artist Id.</param>
-	/// <returns>Data contract for the picture. Can be null if there is no picture.</returns>
-	public EntryForPictureDisplayContract GetArtistPicture(int id)
-	{
-		return HandleQuery(session =>
-			EntryForPictureDisplayContract.Create(session.Load<Artist>(id), PermissionContext.LanguagePreference));
 	}
 
 	[Obsolete]
@@ -208,9 +189,6 @@ public class ArtistService : ServiceBase
 			var (source, target) = session.LoadForUpdate<Artist>(sourceId, targetId);
 
 			AuditLog($"Merging {EntryLinkFactory.CreateEntryLink(source)} to {EntryLinkFactory.CreateEntryLink(target)}", session);
-
-			NHibernateUtil.Initialize(source.Picture);
-			NHibernateUtil.Initialize(target.Picture);
 
 			foreach (var n in source.Names.Names.Where(n => !target.HasName(n)))
 			{
@@ -287,9 +265,6 @@ public class ArtistService : ServiceBase
 			Archive(session, source, ArtistArchiveReason.Deleted, $"Merged to {target}");
 			Archive(session, target, ArtistArchiveReason.Merged, $"Merged from '{source}'");
 
-			NHibernateUtil.Initialize(source.Picture);
-			NHibernateUtil.Initialize(target.Picture);
-
 			session.Update(source);
 			session.Update(target);
 		});
@@ -303,7 +278,6 @@ public class ArtistService : ServiceBase
 		{
 			var artist = session.LoadForUpdate<Artist>(artistId);
 
-			NHibernateUtil.Initialize(artist.Picture);
 			artist.Deleted = false;
 
 			session.Update(artist);

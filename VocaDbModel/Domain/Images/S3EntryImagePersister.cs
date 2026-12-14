@@ -36,8 +36,12 @@ namespace VocaDb.Model.Domain.Images
             _ => throw new NotSupportedException(),
         };
 
+        /// <returns>Object key, or null if the image has no revision (and so no picture).</returns>
         private string GetKey(IEntryImageInformation picture, ImageSize size)
         {
+            if (!picture.HasStorageKey())
+                return null;
+
             var name = picture.Revision is int revision ? $"{picture.Id}-{revision}" : $"{picture.Id}";
             return $"img/{picture.EntryType.ToString()}/{picture.Purpose.ToString().ToLowerInvariant()}{GetDir(size)}/{name}{ImageHelper.GetExtensionFromMime(picture.Mime)}";
         }
@@ -71,6 +75,8 @@ namespace VocaDb.Model.Domain.Images
             if (_s3Client == null) return new MemoryStream();
 
             var key = GetKey(picture, size);
+            if (key == null) return new MemoryStream();
+
             try
             {
                 var request = new GetObjectRequest
@@ -102,7 +108,7 @@ namespace VocaDb.Model.Domain.Images
         {
             if (_s3Client == null) return;
 
-            var key = GetKey(picture, size);
+            var key = GetKey(picture, size) ?? throw new InvalidOperationException($"Cannot write a picture without revision for {picture.EntryType} {picture.Id}");
 
             stream.Position = 0;
             var buffer = new byte[stream.Length];
@@ -204,6 +210,9 @@ namespace VocaDb.Model.Domain.Images
         public VocaDbUrl GetUrl(IEntryImageInformation picture, ImageSize size)
         {
             var key = GetKey(picture, size);
+            if (key == null)
+                return VocaDbUrl.Empty;
+
             // Revision keys are immutable, so they need no version for cache busting.
             var url = (picture.Version > 0 && picture.Revision is null)
                 ? $"{key}?v={picture.Version}"
@@ -214,16 +223,17 @@ namespace VocaDb.Model.Domain.Images
 
         public bool HasImage(IEntryImageInformation picture, ImageSize size)
         {
-            return IsSupported(picture, size) && picture.ShouldExist();
+            return IsSupported(picture, size) && picture.ShouldExist() && picture.HasStorageKey();
         }
 
         public bool Exists(IEntryImageInformation picture, ImageSize size)
         {
-            if (_s3Client == null) return false;
+            var key = GetKey(picture, size);
+            if (_s3Client == null || key == null) return false;
 
             try
             {
-                _s3Client.GetObjectMetadataAsync(_awsBucketName, GetKey(picture, size)).GetAwaiter().GetResult();
+                _s3Client.GetObjectMetadataAsync(_awsBucketName, key).GetAwaiter().GetResult();
                 return true;
             }
             catch (AmazonS3Exception ex) when (ex.StatusCode == System.Net.HttpStatusCode.NotFound)
@@ -234,9 +244,10 @@ namespace VocaDb.Model.Domain.Images
 
         public void Delete(IEntryImageInformation picture, ImageSize size)
         {
-            if (_s3Client == null) return;
+            var key = GetKey(picture, size);
+            if (_s3Client == null || key == null) return;
 
-            _s3Client.DeleteObjectAsync(_awsBucketName, GetKey(picture, size)).GetAwaiter().GetResult();
+            _s3Client.DeleteObjectAsync(_awsBucketName, key).GetAwaiter().GetResult();
         }
 
         public bool IsSupported(IEntryImageInformation picture, ImageSize size) =>

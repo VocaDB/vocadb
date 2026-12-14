@@ -52,6 +52,16 @@ public static class EntryImageInformationExtensions
 	public static bool PurposeMainOrUnspecified(this IEntryImageInformation image) => image.Purpose == ImagePurpose.Main || image.Purpose == ImagePurpose.Unspesified;
 
 	/// <summary>
+	/// Tests whether the image has a storage key.
+	/// Main pictures are stored under a key that includes the revision, so without a revision there is no picture.
+	/// Additional pictures are stored under their own id.
+	/// </summary>
+	public static bool HasStorageKey(this IEntryImageInformation image)
+	{
+		return image.Purpose == ImagePurpose.Additional || image.Revision is not null;
+	}
+
+	/// <summary>
 	/// Tests whether image file should exist.
 	/// Image file is assumed to exist if it has MIME type.
 	/// However, it is still not guaranteed, if the file is removed from disk.

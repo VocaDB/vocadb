@@ -84,15 +84,6 @@ public class AdminController : ControllerBase
 		return RedirectToAction("Index");
 	}
 
-	public ActionResult CreateMissingThumbs()
-	{
-		Service.CreateMissingThumbs();
-
-		TempData.SetStatusMessage("Operation completed");
-
-		return RedirectToAction("Index");
-	}
-
 	public ActionResult CreateJsonDump()
 	{
 		Service.CreateJsonDump();

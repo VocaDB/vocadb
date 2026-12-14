@@ -24,14 +24,19 @@ public class ServerEntryThumbPersister : ServerEntryImagePersisterBase, IEntryTh
 		? $"{picture.Id}-{revision}{ImageHelper.GetExtensionFromMime(picture.Mime)}"
 		: $"{picture.Id}{ImageHelper.GetExtensionFromMime(picture.Mime)}";
 
+	// A main picture without revision has no file.
+	private static bool HasFile(IEntryImageInformation picture) => picture.HasStorageKey();
+
 	// Revision file names are never overwritten, so they don't need the version for caching.
-	private static string GetRelativeUrl(IEntryImageInformation picture, ImageSize size) => (picture.Version > 0 && picture.Revision is null)
-		? $"/img/{picture.EntryType.ToString()}/{picture.Purpose.ToString().ToLowerInvariant()}{GetDir(size)}/{GetFileName(picture)}?v={picture.Version}"
-		: $"/img/{picture.EntryType.ToString()}/{picture.Purpose.ToString().ToLowerInvariant()}{GetDir(size)}/{GetFileName(picture)}";
+	private static string GetRelativeUrl(IEntryImageInformation picture, ImageSize size)
+	{
+		var url = $"/img/{picture.EntryType.ToString()}/{picture.Purpose.ToString().ToLowerInvariant()}{GetDir(size)}/{GetFileName(picture)}";
+		return (picture.Version > 0 && picture.Revision is null) ? $"{url}?v={picture.Version}" : url;
+	}
 
 	public override string GetPath(IEntryImageInformation picture, ImageSize size)
 	{
-		if (string.IsNullOrEmpty(_staticRoot))
+		if (string.IsNullOrEmpty(_staticRoot) || !HasFile(picture))
 			return string.Empty;
 		var relative = $@"img/{picture.EntryType.ToString()}/{picture.Purpose.ToString().ToLowerInvariant()}{GetDir(size)}/{GetFileName(picture)}";
 		return Path.Combine(_staticRoot, relative);
@@ -42,7 +47,8 @@ public class ServerEntryThumbPersister : ServerEntryImagePersisterBase, IEntryTh
 		_staticRoot = AppConfig.StaticContentPath;
 	}
 
-	public override VocaDbUrl GetUrl(IEntryImageInformation picture, ImageSize size) => new VocaDbUrl(GetRelativeUrl(picture, size), UrlDomain.Static, UriKind.Relative);
+	public override VocaDbUrl GetUrl(IEntryImageInformation picture, ImageSize size) =>
+		HasFile(picture) ? new VocaDbUrl(GetRelativeUrl(picture, size), UrlDomain.Static, UriKind.Relative) : VocaDbUrl.Empty;
 
 	public override bool IsSupported(IEntryImageInformation picture, ImageSize size) =>
 		picture.EntryType == EntryType.ReleaseEvent ||
