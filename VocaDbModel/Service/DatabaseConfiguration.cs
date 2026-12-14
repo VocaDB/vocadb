@@ -16,6 +16,13 @@ public static class DatabaseConfiguration
 
 	private static string ConnectionStringName => ConfigurationManager.AppSettings["ConnectionStringName"];
 
+	/// <summary>
+	/// True when the "DatabaseProvider" app setting is "PostgreSQL". Any other value, or no value, means SQL Server.
+	/// </summary>
+	public static bool IsPostgres => string.Equals(ConfigurationManager.AppSettings["DatabaseProvider"], "PostgreSQL", StringComparison.OrdinalIgnoreCase);
+
+	public static string DefaultSchema => IsPostgres ? "public" : "dbo";
+
 	private static string GetConnectionString(string connectionStringName)
 	{
 		return ConfigurationManager.ConnectionStrings[connectionStringName]?.ConnectionString
@@ -24,17 +31,40 @@ public static class DatabaseConfiguration
 
 	public static FluentConfiguration Configure(string connectionStringName = null, bool useSysCache = true)
 	{
-		var config = Fluently.Configure()
-			.Database(
-				MsSqlConfiguration.MsSql2012
-					.ConnectionString(c => c.Is(GetConnectionString(connectionStringName ?? ConnectionStringName)))
-					.MaxFetchDepth(1)
-					// .ShowSql()
-					// .FormatSql()
+		var connectionString = GetConnectionString(connectionStringName ?? ConnectionStringName);
+
+		var nhConfig = new NHibernate.Cfg.Configuration();
+		IPersistenceConfigurer database;
+		if (IsPostgres)
+		{
+			// The naming strategy must be set before the mappings are added to the configuration.
+			nhConfig.SetNamingStrategy(new PostgresNamingStrategy());
+			nhConfig.SetProperty(NHibernate.Cfg.Environment.Hbm2ddlKeyWords, "auto-quote");
+
+			database = PostgreSQLConfiguration.PostgreSQL83
+				.Driver<NHibernate.Driver.NpgsqlDriver>()
+				.ConnectionString(connectionString)
+				.MaxFetchDepth(1)
 #if !DEBUG
 				.UseReflectionOptimizer()
 #endif
-			)
+				;
+		}
+		else
+		{
+			database = MsSqlConfiguration.MsSql2012
+				.ConnectionString(c => c.Is(connectionString))
+				.MaxFetchDepth(1)
+				// .ShowSql()
+				// .FormatSql()
+#if !DEBUG
+				.UseReflectionOptimizer()
+#endif
+				;
+		}
+
+		var config = Fluently.Configure(nhConfig)
+			.Database(database)
 			.Mappings(m => m
 				.FluentMappings.AddFromAssemblyOf<SongMap>()
 				.Conventions.AddFromAssemblyOf<ClassConventions>()

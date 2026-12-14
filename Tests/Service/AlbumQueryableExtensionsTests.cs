@@ -2,6 +2,7 @@ using VocaDb.Model.Database.Repositories;
 using VocaDb.Model.Domain.Albums;
 using VocaDb.Model.Service.QueryableExtensions;
 using VocaDb.Tests.DatabaseTests;
+using VocaDb.Tests.TestSupport;
 
 namespace VocaDb.Tests.Service;
 
@@ -11,6 +12,7 @@ public class AlbumQueryableExtensionsTests
 	private readonly DatabaseTestContext<IDatabaseContext> _context = new();
 
 	[TestMethod]
+	[TestCategory(TestCategories.Database)]
 	public void WhereHasReleaseYear()
 	{
 		var albums = _context.RunTest(ctx =>

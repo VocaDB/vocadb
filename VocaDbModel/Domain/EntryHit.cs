@@ -21,9 +21,9 @@ public abstract class EntryHit : IEntryWithLongId
 	}
 
 	/// <summary>
-	/// Database-generated
+	/// Time of the hit, set by the application.
 	/// </summary>
-	public virtual DateTime Date { get; set; }
+	public virtual DateTime Date { get; set; } = DateTime.Now;
 
 	public virtual long Id { get; set; }
 }

@@ -85,8 +85,8 @@ public class SongQueriesDatabaseTests
 
 			// Assert
 			updated.ReleaseEvent.Should().BeNull("Release event was cleared");
-			var releaseEvent = repository.HandleQuery(ctx => ctx.Load<ReleaseEvent>(Db.ReleaseEvent.Id));
-			releaseEvent.AllSongs.Count.Should().Be(0, "Song was removed from event");
+			var songCount = repository.HandleQuery(ctx => ctx.Load<ReleaseEvent>(Db.ReleaseEvent.Id).AllSongs.Count);
+			songCount.Should().Be(0, "Song was removed from event");
 		});
 	}
 
@@ -116,8 +116,8 @@ public class SongQueriesDatabaseTests
 
 			// Assert
 			updated.ReleaseEvent?.Id.Should().Be(newEvent.Id, "Release event was changed");
-			var releaseEvent = repository.HandleQuery(ctx => ctx.Load<ReleaseEvent>(newEvent.Id));
-			releaseEvent.AllSongs.Count.Should().Be(1, "Song was added to event");
+			var songCount = repository.HandleQuery(ctx => ctx.Load<ReleaseEvent>(newEvent.Id).AllSongs.Count);
+			songCount.Should().Be(1, "Song was added to event");
 		});
 	}
 

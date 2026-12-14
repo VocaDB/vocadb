@@ -42,7 +42,7 @@ public class SongListMap : ClassMap<SongList>
 
 		HasMany(m => m.AllSongs)
 			.KeyColumn("[List]")
-			.OrderBy("[Order]")
+			.OrderBy("`order`")
 			.Inverse().Cascade.AllDeleteOrphan()
 			.Cache.ReadWrite();
 
