@@ -282,8 +282,6 @@ public class Artist :
 		}
 	}
 
-	public virtual PictureData? Picture { get; set; }
-
 	public virtual string? PictureMime { get; set; }
 
 	/// <summary>

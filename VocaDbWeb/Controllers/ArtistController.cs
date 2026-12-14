@@ -52,15 +52,7 @@ public class ArtistController : ControllerBase
 			return NotFound();
 		}
 
-		var url = _queries.GetArchivedPictureUrl(id);
-
-		if (url is not null)
-			return RedirectToPicture(url);
-
-		// No revision yet: the picture is only in the database.
-		var contract = Service.GetArchivedArtistPicture(id);
-
-		return Picture(contract);
+		return RedirectToPicture(_queries.GetArchivedPictureUrl(id));
 	}
 
 	public ActionResult ArchivedVersionXml(int id = InvalidId)

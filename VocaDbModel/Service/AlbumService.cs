@@ -63,7 +63,6 @@ public class AlbumService : ServiceBase
 
 			AuditLog($"deleting album {EntryLinkFactory.CreateEntryLink(a)}", session);
 
-			NHibernateUtil.Initialize(a.CoverPictureData);
 			a.Delete();
 
 			Archive(session, a, new AlbumDiff(false), AlbumArchiveReason.Deleted, notes);
@@ -196,25 +195,6 @@ public class AlbumService : ServiceBase
 			PermissionContext,
 			_userIconFactory
 		));
-	}
-
-	public EntryForPictureDisplayContract GetArchivedAlbumPicture(int archivedVersionId)
-	{
-		return HandleQuery(session =>
-			EntryForPictureDisplayContract.Create(
-			session.Load<ArchivedAlbumVersion>(archivedVersionId), PermissionContext.LanguagePreference));
-	}
-
-	/// <summary>
-	/// Gets the cover picture for a <see cref="Album"/>.
-	/// </summary>
-	/// <param name="id">Album Id.</param>
-	/// <param name="requestedSize">Requested size. If Empty, original size will be returned.</param>
-	/// <returns>Data contract for the picture. Can be null if there is no picture.</returns>
-	public EntryForPictureDisplayContract GetCoverPicture(int id)
-	{
-		return HandleQuery(session =>
-			EntryForPictureDisplayContract.Create(session.Load<Album>(id), PermissionContext.LanguagePreference));
 	}
 
 	public EntryWithTagUsagesForApiContract GetEntryWithTagUsages(int albumId)

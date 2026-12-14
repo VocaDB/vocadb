@@ -75,30 +75,6 @@ public class ControllerBase : Controller
 	}
 #nullable disable
 
-	protected ActionResult Picture(EntryForPictureDisplayContract contract)
-	{
-		ParamIs.NotNull(() => contract);
-
-		PermissionContext.VerifyPermission(PermissionToken.ViewCoverArtImages);
-
-		var cacheControl = new CacheControlHeaderValue
-		{
-			// Allow images to be cached by public proxies, images shouldn't contain anything sensitive so this should be ok.
-			Public = true,
-		};
-
-		Response.Headers[HeaderNames.ETag] = $"{contract.EntryType}{contract.EntryId}v{contract.Version}";
-
-		// Cached version indicated by the "v" request parameter.
-		// If no version is specified, assume no caching.
-		if (contract.Version > 0 && !string.IsNullOrEmpty(Request.Query["v"]))
-			cacheControl.MaxAge = PictureCacheDuration;
-
-		Response.GetTypedHeaders().CacheControl = cacheControl;
-
-		return Picture(contract.Picture, contract.Name);
-	}
-
 #nullable enable
 	/// <summary>
 	/// Redirects to an entry picture on the static image host instead of proxying its bytes.
@@ -239,23 +215,6 @@ public class ControllerBase : Controller
 		return ParsePicture(this, pictureUpload, fieldName, purpose);
 	}
 #nullable disable
-
-	protected ActionResult Picture(PictureContract pictureData, string title)
-	{
-		if (pictureData?.Bytes == null || string.IsNullOrEmpty(pictureData.Mime))
-			return File("~/Content/unknown.png", "image/png");
-
-		var ext = ImageHelper.GetExtensionFromMime(pictureData.Mime);
-
-		if (!string.IsNullOrEmpty(ext))
-		{
-			//var encoded = Url.Encode(title);
-			// Note: there is no good way to encode content-disposition filename (see http://stackoverflow.com/a/216777)
-			Response.Headers.Add("content-disposition", $"inline;filename=\"{title}{ext}\"");
-		}
-
-		return File(pictureData.Bytes, pictureData.Mime);
-	}
 
 	protected ActionResult LowercaseJson(object obj) => Content(JsonHelper.Serialize(obj), "application/json");
 

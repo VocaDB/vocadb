@@ -69,11 +69,6 @@ public class ArtistMap : ClassMap<Artist>
 			});
 		});
 
-		Component(m => m.Picture, c =>
-		{
-			c.Map(m => m.Bytes, "PictureBytes").Length(int.MaxValue);
-		}).LazyLoad();
-
 		Component(m => m.Pictures, c =>
 		{
 			c.HasMany(m => m.Pictures).KeyColumn("[Artist]").Inverse().Cascade.All().Cache.ReadWrite();
@@ -122,11 +117,6 @@ public class ArchivedArtistVersionMap : ClassMap<ArchivedArtistVersion>
 			c.Map(m => m.ChangedFieldsString, ClassConventions.EscapeColumn("ChangedFields")).Length(1000).Not.Nullable();
 			c.Map(m => m.IsSnapshot).Not.Nullable();
 		});
-
-		Component(m => m.Picture, c =>
-		{
-			c.Map(m => m.Bytes, "PictureBytes").Length(int.MaxValue);
-		}).LazyLoad();
 	}
 }
 

@@ -66,7 +66,6 @@ public class ArchivedAlbumVersion : ArchivedObjectVersion, IArchivedObjectVersio
 
 		if (diff.IncludeCover)
 		{
-			CoverPicture = album.CoverPictureData;
 			CoverPictureMime = album.CoverPictureMime;
 			CoverPictureRevision = album.CoverPictureRevision;
 		}
@@ -86,14 +85,10 @@ public class ArchivedAlbumVersion : ArchivedObjectVersion, IArchivedObjectVersio
 		}
 	}
 
-#nullable disable
-	public virtual PictureData CoverPicture { get; set; }
-#nullable enable
-
 	public virtual string? CoverPictureMime { get; set; }
 
 	/// <summary>
-	/// Revision of the cover picture. Null if the picture is only stored in <see cref="CoverPicture"/>.
+	/// Revision of the cover picture. Null if the version has no cover picture.
 	/// </summary>
 	public virtual int? CoverPictureRevision { get; set; }
 

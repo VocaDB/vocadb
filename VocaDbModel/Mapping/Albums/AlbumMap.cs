@@ -39,11 +39,6 @@ public class AlbumMap : ClassMap<Album>
 			c.Map(m => m.Default, "ArtistStringDefault").Length(500).Not.Nullable();
 		});
 
-		Component(m => m.CoverPictureData, c =>
-		{
-			c.Map(m => m.Bytes, "CoverPictureBytes").Length(int.MaxValue);
-		}).LazyLoad();
-
 		Component(m => m.Description, c =>
 		{
 			c.Map(m => m.Original).Column("Description").Not.Nullable().Length(int.MaxValue);
@@ -138,11 +133,6 @@ public class ArchivedAlbumVersionMap : ClassMap<ArchivedAlbumVersion>
 
 		References(m => m.Album);
 		References(m => m.Author);
-
-		Component(m => m.CoverPicture, c =>
-		{
-			c.Map(m => m.Bytes, "CoverPictureBytes").Length(int.MaxValue).LazyLoad();
-		});
 
 		Component(m => m.Diff, c =>
 		{

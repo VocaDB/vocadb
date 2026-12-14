@@ -7,6 +7,41 @@ using FluentMigrator;
 
 namespace VocaDb.Migrations;
 
+[Migration(2026_12_14_0000)]
+public class AddPictureRevisionConstraints : Migration
+{
+	private static readonly (string Table, string MimeColumn, string RevisionColumn)[] s_columns =
+	{
+		(TableNames.Albums, "CoverPictureMime", "CoverPictureRevision"),
+		(TableNames.Artists, "PictureMime", "PictureRevision"),
+		(TableNames.Tags, "ThumbMime", "ThumbRevision"),
+		(TableNames.SongLists, "ThumbMime", "ThumbRevision"),
+		(TableNames.AlbumReleaseEvents, "PictureMime", "PictureRevision"),
+		(TableNames.AlbumReleaseEventSeries, "PictureMime", "PictureRevision"),
+		(TableNames.Users, "PictureMime", "PictureRevision"),
+		(TableNames.ArchivedAlbumVersions, "CoverPictureMime", "CoverPictureRevision"),
+		(TableNames.ArchivedArtistVersions, "PictureMime", "PictureRevision"),
+	};
+
+	private static string ConstraintName(string table, string revisionColumn) => $"CK_{table}_{revisionColumn}_NotNull";
+
+	public override void Up()
+	{
+		foreach (var (table, mime, revision) in s_columns)
+		{
+			Execute.Sql($"ALTER TABLE {table} WITH CHECK ADD CONSTRAINT {ConstraintName(table, revision)} CHECK ({mime} IS NULL OR {mime} = '' OR {revision} IS NOT NULL)");
+		}
+	}
+
+	public override void Down()
+	{
+		foreach (var (table, _, revision) in s_columns)
+		{
+			Execute.Sql($"ALTER TABLE {table} DROP CONSTRAINT {ConstraintName(table, revision)}");
+		}
+	}
+}
+
 [Migration(2026_12_10_0000)]
 public class AddThumbSourceToTags : AutoReversingMigration
 {

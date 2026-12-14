@@ -1871,7 +1871,6 @@ public class UserQueries : QueriesBase<IUserRepository, User>
 			{
 				session.AuditLogger.AuditLog($"deleting {_entryLinkFactory.CreateEntryLink(albumForUser.Album)} from collection");
 
-				NHibernateUtil.Initialize(albumForUser.Album.CoverPictureData);
 
 				albumForUser.Delete();
 				session.Delete(albumForUser);
@@ -1884,7 +1883,6 @@ public class UserQueries : QueriesBase<IUserRepository, User>
 				var user = session.Load(userId);
 				var album = session.OfType<Album>().Load(albumId);
 
-				NHibernateUtil.Initialize(album.CoverPictureData);
 				albumForUser = user.AddAlbum(album, status, mediaType, rating);
 				session.Save(albumForUser);
 				session.Update(album);
@@ -1903,7 +1901,6 @@ public class UserQueries : QueriesBase<IUserRepository, User>
 				{
 					albumForUser.Rating = rating;
 					albumForUser.Album.UpdateRatingTotals();
-					NHibernateUtil.Initialize(albumForUser.Album.CoverPictureData);
 					session.Update(albumForUser.Album);
 				}
 

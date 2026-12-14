@@ -94,30 +94,17 @@ public class ImageThumbGenerator
 
 	/// <summary>
 	/// Restores the main picture of an archived version when reverting to it.
-	/// A picture without revision is uploaded from the database to the revision of the archived version.
+	/// The entry points at the archived revision again. Thumbnails that are missing from the store are generated.
 	/// </summary>
 	/// <returns>Picture revision for the entry.</returns>
-	public int? RestoreMainPicture(IEntryBase entry, string? mime, int? revision, int archivedVersion, Func<byte[]?> loadBytes)
+	public int? RestoreMainPicture(IEntryBase entry, string? mime, int? revision)
 	{
-		if (string.IsNullOrEmpty(mime))
+		if (string.IsNullOrEmpty(mime) || revision is not int rev)
 			return null;
 
-		if (revision is int rev && GenerateMissingThumbs(new EntryThumbMain(entry, mime, rev)))
-			return rev;
+		if (!GenerateMissingThumbs(new EntryThumbMain(entry, mime, rev)))
+			s_log.Warn("Picture revision {0} of {1} is missing from the image store", rev, entry);
 
-		var bytes = loadBytes();
-
-		if (bytes == null)
-		{
-			if (revision != null)
-				s_log.Warn("Picture revision {0} of {1} is missing from the image store, and there is no copy in the database", revision, entry);
-
-			return revision;
-		}
-
-		var newRevision = revision ?? archivedVersion;
-		using var stream = new MemoryStream(bytes);
-		GenerateThumbsAndMoveImage(stream, new EntryThumbMain(entry, mime, newRevision), ImageSizes.All);
-		return newRevision;
+		return rev;
 	}
 }
