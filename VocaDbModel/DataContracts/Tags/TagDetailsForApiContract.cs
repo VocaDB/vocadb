@@ -255,7 +255,7 @@ public sealed record TagDetailsForApiContract
 		IsFollowing = isFollowing;
 		LatestComments = latestComments;
 		MainPicture = tag.Thumb is not null
-			? (permissionContext.HasPermission(PermissionToken.ViewCoverArtImages) ? new EntryThumbForApiContract(tag.Thumb, thumbPersister) : null)
+			? (permissionContext.HasPermission(PermissionToken.ViewCoverArtImages) ? new EntryThumbForApiContract(tag.Thumb, thumbPersister) { Source = tag.Thumb.Source } : null)
 			: null;
 		MappedNicoTags = tag.Mappings.Select(t => t.SourceTag).ToArray();
 		Name = tag.TranslatedName[languagePreference];

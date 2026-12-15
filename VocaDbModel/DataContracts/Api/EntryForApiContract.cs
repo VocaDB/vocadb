@@ -269,7 +269,7 @@ public class EntryForApiContract : IEntryWithIntId
 		if (includedFields.HasFlag(EntryOptionalFields.MainPicture) && tag.Thumb != null)
 		{
 			MainPicture = permissionContext.HasPermission(PermissionToken.ViewCoverArtImages)
-				? new EntryThumbForApiContract(tag.Thumb, thumbPersister, Tag.ImageSizes)
+				? new EntryThumbForApiContract(tag.Thumb, thumbPersister, Tag.ImageSizes) { Source = tag.Thumb.Source }
 				: null;
 		}
 
