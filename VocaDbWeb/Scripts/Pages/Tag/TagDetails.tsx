@@ -469,6 +469,17 @@ const TagDetailsLayout = observer(
 						)}
 
 						<div className="media-body">
+							{tag.description.original && (
+								<div className="entry-description">
+									<EnglishTranslatedString
+										englishTranslatedStringStore={tagDetailsStore.description}
+										string={tag.description}
+										maxLength={2100}
+										summaryLength={2000}
+									/>
+								</div>
+							)}
+
 							{tag.mainPicture?.source && (
 								<p className="text-muted">
 									Picture source{/* LOC */}:{' '}
@@ -484,16 +495,6 @@ const TagDetailsLayout = observer(
 										tag.mainPicture.source
 									)}
 								</p>
-							)}
-							{tag.description.original && (
-								<div className="entry-description">
-									<EnglishTranslatedString
-										englishTranslatedStringStore={tagDetailsStore.description}
-										string={tag.description}
-										maxLength={2100}
-										summaryLength={2000}
-									/>
-								</div>
 							)}
 
 							{tag.relatedTags.length > 0 && (
