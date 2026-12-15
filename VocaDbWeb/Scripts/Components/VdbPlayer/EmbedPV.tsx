@@ -181,6 +181,16 @@ export const EmbedPV = React.memo(
 				);
 
 			case PVService.Piapro:
+				if (VideoServiceHelper.getPiaproTimestamp(pv) !== undefined) {
+					return (
+						<NostalgicDiva
+							type="Audio"
+							videoId={VideoServiceHelper.getVideoId(pv)!}
+							options={options}
+						/>
+					);
+				}
+
 				return <EmbedPiapro pv={pv} width={width} height={height} />;
 
 			default:
