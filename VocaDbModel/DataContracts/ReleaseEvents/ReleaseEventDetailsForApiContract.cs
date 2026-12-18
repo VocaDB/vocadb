@@ -137,7 +137,7 @@ public sealed record ReleaseEventDetailsForApiContract
 			.OrderBy(a => a.Name)
 			.ToArray();
 
-		Artists = releaseEvent.AllArtists
+		Artists = releaseEvent.Artists
 			.Select(a => new ArtistForEventContract(artistForEvent: a, languagePreference: languagePreference))
 			.OrderBy(a => a.Artist is not null ? a.Artist.Name : a.Name)
 			.ToArray();
