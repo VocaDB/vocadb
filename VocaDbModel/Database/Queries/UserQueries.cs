@@ -609,12 +609,10 @@ public class UserQueries : QueriesBase<IUserRepository, User>
 			}
 
 			// HACK: Rate limiting based on action in audit log entries.
-			var failedLoginMessagePrefix = MakeFailedLoginMessage(hostname, message: null)
-				// https://stackoverflow.com/questions/3661125/sql-server-like-containing-bracket-characters
-				.Replace("[", "[[]");
+			var failedLoginPattern = LikePattern.StartsWith(MakeFailedLoginMessage(hostname, message: null));
 			var failedLoginCutoff = DateTime.Now - TimeSpan.FromHours(1);
 			var recentFailedLoginCount = ctx.Query<AuditLogEntry>()
-				.Count(entry => entry.Time > failedLoginCutoff && entry.Action.StartsWith(failedLoginMessagePrefix));
+				.Count(entry => entry.Time > failedLoginCutoff && SqlMethods.Like(entry.Action, failedLoginPattern, LikePattern.EscapeCharacter));
 			if (recentFailedLoginCount > 10)
 			{
 				ctx.AuditLogger.SysLog(MakeFailedLoginMessage(hostname, message: "too many requests."), name);
