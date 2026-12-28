@@ -70,12 +70,14 @@ public static class TagQueryableExtensions
 		if (textQuery.IsEmpty)
 			return query;
 
-		return textQuery.MatchMode switch
-		{
-			NameMatchMode.Exact => query.Where(t => t.CategoryName == textQuery.Query),
-			NameMatchMode.StartsWith => query.Where(t => t.CategoryName.StartsWith(textQuery.Query)),
-			_ => query.Where(t => t.CategoryName.Contains(textQuery.Query)),
-		};
+		if (textQuery.MatchMode == NameMatchMode.Exact)
+			return query.Where(t => t.CategoryName == textQuery.Query);
+
+		var pattern = textQuery.MatchMode == NameMatchMode.StartsWith
+			? LikePattern.StartsWith(textQuery.Query)
+			: LikePattern.Contains(textQuery.Query);
+
+		return query.Where(t => SqlMethods.Like(t.CategoryName, pattern, LikePattern.EscapeCharacter));
 	}
 
 	public static IQueryable<Tag> WhereHasName(this IQueryable<Tag> query, SearchTextQuery textQuery)

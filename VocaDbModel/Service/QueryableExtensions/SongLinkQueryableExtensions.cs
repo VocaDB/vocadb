@@ -49,26 +49,31 @@ public static class SongLinkQueryableExtensions
 				return m => m.Song.Names.Names.Any(n => n.Value == nameFilter);
 
 			case NameMatchMode.Partial:
-				return m => m.Song.Names.Names.Any(n => n.Value.Contains(nameFilter));
+				return GetChildNameIsLikeExpression<TEntry>(LikePattern.Contains(nameFilter));
 
 			case NameMatchMode.StartsWith:
-				return m => m.Song.Names.Names.Any(n => n.Value.StartsWith(nameFilter));
+				return GetChildNameIsLikeExpression<TEntry>(LikePattern.StartsWith(nameFilter));
 
 			case NameMatchMode.Words:
 				var words = textQuery.Words;
 
-				Expression<Func<TEntry, bool>> exp = (q => q.Song.Names.Names.Any(n => n.Value.Contains(words[0])));
+				var exp = GetChildNameIsLikeExpression<TEntry>(LikePattern.Contains(words[0]));
 
 				foreach (var word in words.Skip(1).Take(10))
 				{
-					var temp = word;
-					exp = exp.And((q => q.Song.Names.Names.Any(n => n.Value.Contains(temp))));
+					exp = exp.And(GetChildNameIsLikeExpression<TEntry>(LikePattern.Contains(word)));
 				}
 
 				return exp;
 		}
 
 		return m => true;
+	}
+
+	private static Expression<Func<TEntry, bool>> GetChildNameIsLikeExpression<TEntry>(string pattern)
+		where TEntry : ISongLink
+	{
+		return m => m.Song.Names.Names.Any(n => SqlMethods.Like(n.Value, pattern, LikePattern.EscapeCharacter));
 	}
 
 	/// <summary>

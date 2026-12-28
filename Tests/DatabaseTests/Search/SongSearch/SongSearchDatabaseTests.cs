@@ -217,6 +217,28 @@ public class SongSearchDatabaseTests
 	}
 
 	/// <summary>
+	/// SQL wildcards in the query match only themselves, in every name match mode that uses LIKE.
+	/// </summary>
+	[TestMethod]
+	[TestCategory(TestCategories.Database)]
+	[DataRow("Nebula [Ext", NameMatchMode.StartsWith, 1)]
+	[DataRow("[Extend", NameMatchMode.Partial, 1)]
+	[DataRow("%", NameMatchMode.StartsWith, 0)]
+	[DataRow("_", NameMatchMode.StartsWith, 0)]
+	[DataRow("Neb_la", NameMatchMode.Partial, 0)]
+	[DataRow("Neb%RMX", NameMatchMode.Words, 0)]
+	public void QueryNameWithLikeWildcards(string query, NameMatchMode matchMode, int expectedCount)
+	{
+		_queryParams = _queryParams with { Common = _queryParams.Common with { TextQuery = SearchTextQuery.Create(query, matchMode) } };
+
+		var result = CallFind();
+
+		result.TotalCount.Should().Be(expectedCount, "Total number of results");
+		if (expectedCount > 0)
+			result.Items[0].Should().Be(Db.SongWithSpecialChars, "result is as expected");
+	}
+
+	/// <summary>
 	/// Query by tag
 	/// </summary>
 	[TestMethod]

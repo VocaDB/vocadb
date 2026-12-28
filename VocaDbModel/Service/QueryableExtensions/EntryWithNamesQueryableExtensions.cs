@@ -73,14 +73,18 @@ public static class EntryWithNamesQueryableExtensions
 				return m => m.Names.Names.Any(n => n.Value == nameFilter);
 
 			case NameMatchMode.Partial:
-				var searchFilter = NameSearchHelper.NormalizeTerm(nameFilter);
-				return m => m.Names.Names.Any(n => n.SearchValue.Contains(searchFilter));
+				var searchPattern = LikePattern.Contains(NameSearchHelper.Normalize(nameFilter));
+				return m => m.Names.Names.Any(n => SqlMethods.Like(n.SearchValue, searchPattern, LikePattern.EscapeCharacter));
 
 			case NameMatchMode.StartsWith:
-				return m => m.Names.Names.Any(n => n.Value.StartsWith(nameFilter));
+				var pattern = LikePattern.StartsWith(nameFilter);
+				return m => m.Names.Names.Any(n => SqlMethods.Like(n.Value, pattern, LikePattern.EscapeCharacter));
 
 			case NameMatchMode.Words:
-				var predicate = textQuery.Words.Select(NameSearchHelper.NormalizeTerm).Distinct().Aggregate(PredicateBuilder.True<TEntry>(), (nameExp, name) => nameExp.And(q => q.Names.Names.Any(n => n.SearchValue.Contains(name))));
+				var predicate = textQuery.Words
+					.Select(word => LikePattern.Contains(NameSearchHelper.Normalize(word)))
+					.Distinct()
+					.Aggregate(PredicateBuilder.True<TEntry>(), (nameExp, wordPattern) => nameExp.And(q => q.Names.Names.Any(n => SqlMethods.Like(n.SearchValue, wordPattern, LikePattern.EscapeCharacter))));
 				return predicate;
 		}
 

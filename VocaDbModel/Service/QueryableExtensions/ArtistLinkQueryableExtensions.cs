@@ -37,11 +37,16 @@ public static class ArtistLinkQueryableExtensions
 		return textQuery.MatchMode switch
 		{
 			NameMatchMode.Exact => query.Where(m => m.Artist.Names.Names.Any(n => n.Value == nameFilter)),
-			NameMatchMode.Partial => query.Where(m => m.Artist.Names.Names.Any(n => n.Value.Contains(nameFilter))),
-			NameMatchMode.StartsWith => query.Where(m => m.Artist.Names.Names.Any(n => n.Value.StartsWith(nameFilter))),
-			NameMatchMode.Words => textQuery.Words.Take(FindHelpers.MaxSearchWords).Aggregate(query, (q, word) => q.Where(link => link.Artist.Names.Names.Any(n => n.Value.Contains(word)))),
+			NameMatchMode.Partial => query.WhereArtistNameIsLike(LikePattern.Contains(nameFilter)),
+			NameMatchMode.StartsWith => query.WhereArtistNameIsLike(LikePattern.StartsWith(nameFilter)),
+			NameMatchMode.Words => textQuery.Words.Take(FindHelpers.MaxSearchWords).Aggregate(query, (q, word) => q.WhereArtistNameIsLike(LikePattern.Contains(word))),
 			_ => query,
 		};
+	}
+
+	private static IQueryable<T> WhereArtistNameIsLike<T>(this IQueryable<T> query, string pattern) where T : IArtistLink
+	{
+		return query.Where(m => m.Artist.Names.Names.Any(n => SqlMethods.Like(n.Value, pattern, LikePattern.EscapeCharacter)));
 	}
 
 	public static IQueryable<T> WhereArtistHasType<T>(this IQueryable<T> query, ArtistType artistType) where T : IArtistLink

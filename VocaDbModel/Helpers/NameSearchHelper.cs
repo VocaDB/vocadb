@@ -34,12 +34,4 @@ public static class NameSearchHelper
 
 		return chars.Length > MaxLength ? new string(chars, 0, MaxLength) : new string(chars);
 	}
-
-	/// <summary>
-	/// Folds a search term that has already been escaped for LIKE (<see cref="Service.Helpers.FindHelpers.CleanTerm"/>).
-	/// </summary>
-	public static string NormalizeTerm(string term)
-	{
-		return Normalize(term.Replace("［", "[[]").Replace("％", "[%]"));
-	}
 }

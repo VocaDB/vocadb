@@ -32,29 +32,6 @@ public static class FindHelpers
 	}
 
 	/// <summary>
-	/// Processes T-SQL wildcards, specifically the brackets "[]" and percent wildcard "%" from the search term.
-	/// </summary>
-	/// <param name="term">Search term, for example "alone [SNDI RMX]". Can be null or empty.</param>
-	/// <returns>Cleaned (escaped) term, for example "alone [[]SNDI RMX]".</returns>
-	/// <remarks>
-	/// Because brackets are used for character group wildcards in T-SQL "like" queries, 
-	/// searches such as "alone [SNDI RMX]" did not work.
-	/// </remarks>
-	[return: NotNullIfNotNull(nameof(term))]
-	public static string? CleanTerm(string? term)
-	{
-		if (string.IsNullOrEmpty(term))
-			return term;
-
-		return term.Replace("[", "[[]").Replace("%", "[%]");
-	}
-
-	private static bool ShouldEncodeSQLCharacters(NameMatchMode matchMode)
-	{
-		return matchMode == NameMatchMode.Partial || matchMode == NameMatchMode.StartsWith || matchMode == NameMatchMode.Words;
-	}
-
-	/// <summary>
 	/// Gets match mode and query for search.
 	/// 
 	/// Handles short query terms and wildcard searches ("*" in the end).
@@ -70,29 +47,22 @@ public static class FindHelpers
 		if (string.IsNullOrEmpty(query))
 			return query;
 
-		// Remove SQL wildcard characters from the query
 		query = query.Trim();
 
 		// If name match mode is already decided, there's nothing more to do
 		if (matchMode != NameMatchMode.Auto)
-		{
-			if (ShouldEncodeSQLCharacters(matchMode))
-			{
-				query = CleanTerm(query);
-			}
 			return query;
-		}
 
 		if (query.Length > 1 && query.StartsWith("*"))
 		{
 			matchMode = NameMatchMode.Words;
-			return CleanTerm(query).Substring(1);
+			return query.Substring(1);
 		}
 
 		if (query.Length > 1 && query.EndsWith("*"))
 		{
 			matchMode = NameMatchMode.StartsWith;
-			return CleanTerm(query).Substring(0, query.Length - 1);
+			return query.Substring(0, query.Length - 1);
 		}
 
 		if (query.Length > 2 && query.StartsWith("\"") && query.EndsWith("\""))
@@ -104,16 +74,10 @@ public static class FindHelpers
 		if (query.Length <= 2)
 		{
 			matchMode = NameMatchMode.StartsWith;
-			return CleanTerm(query);
+			return query;
 		}
 
 		matchMode = defaultMode;
-
-		if (ShouldEncodeSQLCharacters(matchMode))
-		{
-			query = CleanTerm(query);
-		}
-
 		return query;
 	}
 

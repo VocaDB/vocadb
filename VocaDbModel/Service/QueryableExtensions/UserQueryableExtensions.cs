@@ -10,14 +10,15 @@ public static class UserQueryableExtensions
 		if (textQuery.IsEmpty)
 			return query;
 
-		return textQuery.MatchMode switch
-		{
-			NameMatchMode.StartsWith => query.Where(u => u.Name.StartsWith(textQuery.Query)),
-			// Words search doesn't really make sense for usernames, so using partial matching
-			NameMatchMode.Partial or NameMatchMode.Words => query.Where(u => u.Name.Contains(textQuery.Query)),
-			NameMatchMode.Exact => query.Where(u => u.Name == textQuery.Query),
-			_ => query,
-		};
+		if (textQuery.MatchMode == NameMatchMode.Exact)
+			return query.Where(u => u.Name == textQuery.Query);
+
+		// Words search doesn't really make sense for usernames, so using partial matching
+		var pattern = textQuery.MatchMode == NameMatchMode.StartsWith
+			? LikePattern.StartsWith(textQuery.Query)
+			: LikePattern.Contains(textQuery.Query);
+
+		return query.Where(u => SqlMethods.Like(u.Name, pattern, LikePattern.EscapeCharacter));
 	}
 
 	public static IQueryable<User> WhereIsActive(this IQueryable<User> query) => query.Where(u => u.Active);

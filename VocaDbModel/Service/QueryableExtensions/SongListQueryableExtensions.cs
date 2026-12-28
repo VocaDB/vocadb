@@ -48,12 +48,17 @@ public static class SongListQueryableExtensions
 
 		return textQuery.MatchMode switch
 		{
-			NameMatchMode.StartsWith => query.Where(u => u.Name.StartsWith(textQuery.Query)),
-			NameMatchMode.Partial => query.Where(u => u.Name.Contains(textQuery.Query)),
+			NameMatchMode.StartsWith => query.WhereNameIsLike(LikePattern.StartsWith(textQuery.Query)),
+			NameMatchMode.Partial => query.WhereNameIsLike(LikePattern.Contains(textQuery.Query)),
 			NameMatchMode.Exact => query.Where(u => u.Name == textQuery.Query),
-			NameMatchMode.Words => textQuery.Words.Take(FindHelpers.MaxSearchWords).Aggregate(query, (q, word) => q.Where(list => list.Name.Contains(word))),
+			NameMatchMode.Words => textQuery.Words.Take(FindHelpers.MaxSearchWords).Aggregate(query, (q, word) => q.WhereNameIsLike(LikePattern.Contains(word))),
 			_ => query,
 		};
+	}
+
+	private static IQueryable<SongList> WhereNameIsLike(this IQueryable<SongList> query, string pattern)
+	{
+		return query.Where(list => SqlMethods.Like(list.Name, pattern, LikePattern.EscapeCharacter));
 	}
 }
 

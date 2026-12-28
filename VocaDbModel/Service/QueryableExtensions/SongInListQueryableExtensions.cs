@@ -14,12 +14,17 @@ public static class SongInListQueryableExtensions
 		return textQuery.MatchMode switch
 		{
 			NameMatchMode.Exact => s => s.Notes != null && s.Notes == query,
-			NameMatchMode.Partial => s => s.Notes != null && s.Notes.Contains(query),
-			NameMatchMode.StartsWith => s => s.Notes != null && s.Notes.StartsWith(query),
+			NameMatchMode.Partial => GetNotesAreLikeExpression(LikePattern.Contains(query)),
+			NameMatchMode.StartsWith => GetNotesAreLikeExpression(LikePattern.StartsWith(query)),
 			// Note: NHibernate does not support All
-			NameMatchMode.Words => textQuery.Words.Aggregate(PredicateBuilder.True<SongInList>(), (nameExp, name) => nameExp.And(song => song.Notes != null && song.Notes.Contains(name))),
+			NameMatchMode.Words => textQuery.Words.Aggregate(PredicateBuilder.True<SongInList>(), (nameExp, word) => nameExp.And(GetNotesAreLikeExpression(LikePattern.Contains(word)))),
 			_ => m => true,
 		};
+	}
+
+	private static Expression<Func<SongInList, bool>> GetNotesAreLikeExpression(string pattern)
+	{
+		return s => s.Notes != null && SqlMethods.Like(s.Notes, pattern, LikePattern.EscapeCharacter);
 	}
 
 	public static IQueryable<SongInList> OrderBy(this IQueryable<SongInList> query, SongSortRule? sortRule, ContentLanguagePreference languagePreference)

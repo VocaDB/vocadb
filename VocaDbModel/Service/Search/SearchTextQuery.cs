@@ -28,7 +28,7 @@ public class SearchTextQuery
 	/// Creates search text query.
 	/// Determines the actual name match mode.
 	/// Parses and caches the words list for words query.
-	/// If using the 'Auto' name match mode, the query will also be trimmed and cleaned for wildcards (SQL wildcards, asterisks and quotes).
+	/// If using the 'Auto' name match mode, the query will also be trimmed and cleaned for wildcards (asterisks and quotes).
 	/// </summary>
 	/// <param name="query">Text query. Can include wildcards. Can be null or empty.</param>
 	/// <param name="selectedMode">Selected name match mode. If 'Auto', the name match mode will be selected automatically.</param>
@@ -101,7 +101,7 @@ public class SearchTextQuery
 	/// </summary>
 	/// <remarks>
 	/// Usually this field is processed by trimming any whitespace, 
-	/// and by removing any SQL or query wildcards (such as asterisks and quotes).
+	/// and by removing any query wildcards (such as asterisks and quotes).
 	/// </remarks>
 	public string Query => _query;
 

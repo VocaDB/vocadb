@@ -1,5 +1,6 @@
 using VocaDb.Model.Domain.Globalization;
 using VocaDb.Model.Domain.Users;
+using VocaDb.Model.Service.Helpers;
 using VocaDb.Model.Service.Search;
 
 namespace VocaDb.Model.Service.QueryableExtensions;
@@ -69,10 +70,6 @@ public static class AlbumForUserQueryableExtensions
 	/// Can be null, in which case the words list will be parsed from <paramref name="nameFilter"/>.
 	/// </param>
 	/// <returns>Filtered query. Cannot be null.</returns>
-	/// <remarks>
-	/// Note: this code should be optimized after switching to EF.
-	/// Cannot be optimized as is for NH.
-	/// </remarks>
 	public static IQueryable<AlbumForUser> WhereHasName(this IQueryable<AlbumForUser> query, SearchTextQuery textQuery)
 	{
 		if (textQuery.IsEmpty)
@@ -80,70 +77,19 @@ public static class AlbumForUserQueryableExtensions
 
 		var nameFilter = textQuery.Query;
 
-		switch (textQuery.MatchMode)
+		return textQuery.MatchMode switch
 		{
-			case NameMatchMode.Exact:
-				return query.Where(m => m.Album.Names.Names.Any(n => n.Value == nameFilter));
+			NameMatchMode.Exact => query.Where(m => m.Album.Names.Names.Any(n => n.Value == nameFilter)),
+			NameMatchMode.Partial => query.WhereAlbumNameIsLike(LikePattern.Contains(nameFilter)),
+			NameMatchMode.StartsWith => query.WhereAlbumNameIsLike(LikePattern.StartsWith(nameFilter)),
+			NameMatchMode.Words => textQuery.Words.Take(FindHelpers.MaxSearchWords).Aggregate(query, (q, word) => q.WhereAlbumNameIsLike(LikePattern.Contains(word))),
+			_ => query,
+		};
+	}
 
-			case NameMatchMode.Partial:
-				return query.Where(m => m.Album.Names.Names.Any(n => n.Value.Contains(nameFilter)));
-
-			case NameMatchMode.StartsWith:
-				return query.Where(m => m.Album.Names.Names.Any(n => n.Value.StartsWith(nameFilter)));
-
-			case NameMatchMode.Words:
-				var words = textQuery.Words;
-
-				switch (words.Length)
-				{
-					case 1:
-						query = query.Where(q => q.Album.Names.Names.Any(n => n.Value.Contains(words[0])));
-						break;
-					case 2:
-						query = query.Where(q =>
-							q.Album.Names.Names.Any(n => n.Value.Contains(words[0]))
-							&& q.Album.Names.Names.Any(n => n.Value.Contains(words[1]))
-						);
-						break;
-					case 3:
-						query = query.Where(q =>
-							q.Album.Names.Names.Any(n => n.Value.Contains(words[0]))
-							&& q.Album.Names.Names.Any(n => n.Value.Contains(words[1]))
-							&& q.Album.Names.Names.Any(n => n.Value.Contains(words[2]))
-						);
-						break;
-					case 4:
-						query = query.Where(q =>
-							q.Album.Names.Names.Any(n => n.Value.Contains(words[0]))
-							&& q.Album.Names.Names.Any(n => n.Value.Contains(words[1]))
-							&& q.Album.Names.Names.Any(n => n.Value.Contains(words[2]))
-							&& q.Album.Names.Names.Any(n => n.Value.Contains(words[3]))
-						);
-						break;
-					case 5:
-						query = query.Where(q =>
-							q.Album.Names.Names.Any(n => n.Value.Contains(words[0]))
-							&& q.Album.Names.Names.Any(n => n.Value.Contains(words[1]))
-							&& q.Album.Names.Names.Any(n => n.Value.Contains(words[2]))
-							&& q.Album.Names.Names.Any(n => n.Value.Contains(words[3]))
-							&& q.Album.Names.Names.Any(n => n.Value.Contains(words[4]))
-						);
-						break;
-					case 6:
-						query = query.Where(q =>
-							q.Album.Names.Names.Any(n => n.Value.Contains(words[0]))
-							&& q.Album.Names.Names.Any(n => n.Value.Contains(words[1]))
-							&& q.Album.Names.Names.Any(n => n.Value.Contains(words[2]))
-							&& q.Album.Names.Names.Any(n => n.Value.Contains(words[3]))
-							&& q.Album.Names.Names.Any(n => n.Value.Contains(words[4]))
-							&& q.Album.Names.Names.Any(n => n.Value.Contains(words[5]))
-						);
-						break;
-				}
-				return query;
-		}
-
-		return query;
+	private static IQueryable<AlbumForUser> WhereAlbumNameIsLike(this IQueryable<AlbumForUser> query, string pattern)
+	{
+		return query.Where(m => m.Album.Names.Names.Any(n => SqlMethods.Like(n.Value, pattern, LikePattern.EscapeCharacter)));
 	}
 
 	public static IQueryable<AlbumForUser> WhereHasReleaseDate(this IQueryable<AlbumForUser> criteria)

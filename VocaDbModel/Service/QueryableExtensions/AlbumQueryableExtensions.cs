@@ -141,12 +141,12 @@ public static class AlbumQueryableExtensions
 		if (textQuery.IsEmpty)
 			return query;
 
-		var nameFilter = textQuery.Query;
 		var expression = EntryWithNamesQueryableExtensions.WhereHasNameExpression<Album, AlbumName>(textQuery);
 
 		if (allowCatNum)
 		{
-			expression = expression.Or(q => q.OriginalRelease.CatNum != null && q.OriginalRelease.CatNum.Contains(nameFilter));
+			var catNumPattern = LikePattern.Contains(textQuery.Query);
+			expression = expression.Or(q => q.OriginalRelease.CatNum != null && SqlMethods.Like(q.OriginalRelease.CatNum, catNumPattern, LikePattern.EscapeCharacter));
 		}
 
 		return query.Where(expression);

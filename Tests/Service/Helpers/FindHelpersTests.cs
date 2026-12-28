@@ -69,10 +69,9 @@ public class FindHelpersTests
 	}
 
 	[TestMethod]
-	public void GetMatchModeAndQueryForSearch_CleanTerm()
+	public void GetMatchModeAndQueryForSearch_StartsWithWildcards()
 	{
-		// For words search special SQL characters should be encoded.
-		TestGetMatchModeAndQueryForSearch("alone [SNDI RMX]", "alone [[]SNDI RMX]");
+		TestGetMatchModeAndQueryForSearch("[SNDI*", "[SNDI", NameMatchMode.StartsWith);
 	}
 
 	[TestMethod]
