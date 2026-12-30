@@ -1,6 +1,7 @@
 using VocaDb.Model.Domain.Albums;
 using VocaDb.Model.Domain.Artists;
 using VocaDb.Model.Domain.ExtLinks;
+using VocaDb.Model.Helpers;
 using VocaDb.Model.Service.Search;
 
 namespace VocaDb.Model.Service.QueryableExtensions;
@@ -22,7 +23,8 @@ public static class AlbumLinkQueryableExtensions
 		if (string.IsNullOrEmpty(tagName))
 			return query;
 
-		return query.Where(s => s.Album.Tags.Usages.Any(t => t.Tag.Names.SortNames.English == tagName || t.Tag.Names.SortNames.Romaji == tagName || t.Tag.Names.SortNames.Japanese == tagName));
+		var name = NameSearchHelper.Normalize(tagName);
+		return query.Where(s => s.Album.Tags.Usages.Any(t => t.Tag.Names.Names.Any(n => n.SearchValue == name)));
 	}
 
 	public static IQueryable<T> WhereAlbumHasTag<T>(this IQueryable<T> query, int tagId)

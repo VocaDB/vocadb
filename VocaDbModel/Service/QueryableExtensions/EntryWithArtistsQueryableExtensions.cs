@@ -1,5 +1,6 @@
 using VocaDb.Model.Domain;
 using VocaDb.Model.Domain.Artists;
+using VocaDb.Model.Helpers;
 using VocaDb.Model.Service.Search;
 using VocaDb.Model.Service.Search.AlbumSearch;
 
@@ -116,6 +117,8 @@ public static class EntryWithArtistsQueryableExtensions
 		if (artistNames == null || artistNames.Length == 0)
 			return query;
 
-		return artistNames.Aggregate(query, (current, artistName) => current.Where(e => e.AllArtists.Any(a => a.Artist.Names.Names.Any(n => n.Value == artistName))));
+		return artistNames
+			.Select(NameSearchHelper.Normalize)
+			.Aggregate(query, (current, name) => current.Where(e => e.AllArtists.Any(a => a.Artist.Names.Names.Any(n => n.SearchValue == name))));
 	}
 }

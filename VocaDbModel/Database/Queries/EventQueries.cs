@@ -978,10 +978,12 @@ public class EventQueries : QueriesBase<IEventRepository, ReleaseEvent>
 		string query = "",
 		int maxResults = 10)
 	{
+		var pattern = LikePattern.NameContains(query);
+
 		return _repository.HandleQuery(ctx =>
 		{
 			return ctx.Query<EventName>()
-				.Where(n => !n.Entry.Deleted && n.Value.Contains(query))
+				.Where(n => !n.Entry.Deleted && SqlMethods.Like(n.SearchValue, pattern, LikePattern.EscapeCharacter))
 				.OrderBy(n => n.Value)
 				.Take(maxResults)
 				.Select(r => r.Value)

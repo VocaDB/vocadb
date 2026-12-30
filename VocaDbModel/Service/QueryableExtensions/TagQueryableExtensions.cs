@@ -2,6 +2,7 @@ using System.Linq.Expressions;
 using VocaDb.Model.Domain;
 using VocaDb.Model.Domain.Globalization;
 using VocaDb.Model.Domain.Tags;
+using VocaDb.Model.Helpers;
 using VocaDb.Model.Service.Search;
 
 namespace VocaDb.Model.Service.QueryableExtensions;
@@ -71,13 +72,16 @@ public static class TagQueryableExtensions
 			return query;
 
 		if (textQuery.MatchMode == NameMatchMode.Exact)
-			return query.Where(t => t.CategoryName == textQuery.Query);
+		{
+			var name = NameSearchHelper.Normalize(textQuery.Query);
+			return query.Where(t => t.CategoryNameSearchValue == name);
+		}
 
 		var pattern = textQuery.MatchMode == NameMatchMode.StartsWith
-			? LikePattern.StartsWith(textQuery.Query)
-			: LikePattern.Contains(textQuery.Query);
+			? LikePattern.NameStartsWith(textQuery.Query)
+			: LikePattern.NameContains(textQuery.Query);
 
-		return query.Where(t => SqlMethods.Like(t.CategoryName, pattern, LikePattern.EscapeCharacter));
+		return query.Where(t => SqlMethods.Like(t.CategoryNameSearchValue, pattern, LikePattern.EscapeCharacter));
 	}
 
 	public static IQueryable<Tag> WhereHasName(this IQueryable<Tag> query, SearchTextQuery textQuery)
@@ -89,7 +93,7 @@ public static class TagQueryableExtensions
 	/// Filters query by one or more tag names.
 	/// The tag has to match at least one of the names.
 	/// For empty list of names (or null) nothing is matched.
-	/// The name has to be exact match (case insensitive).
+	/// The name has to be exact match, ignoring case, kana type and width.
 	/// </summary>
 	/// <param name="query">Query to be filtered. Cannot be null.</param>
 	/// <param name="names">List of names to filter by. Can be null or empty, but in that case no tags will be matched.</param>

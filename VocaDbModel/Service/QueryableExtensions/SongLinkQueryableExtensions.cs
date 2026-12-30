@@ -46,22 +46,23 @@ public static class SongLinkQueryableExtensions
 		switch (textQuery.MatchMode)
 		{
 			case NameMatchMode.Exact:
-				return m => m.Song.Names.Names.Any(n => n.Value == nameFilter);
+				var name = NameSearchHelper.Normalize(nameFilter);
+				return m => m.Song.Names.Names.Any(n => n.SearchValue == name);
 
 			case NameMatchMode.Partial:
-				return GetChildNameIsLikeExpression<TEntry>(LikePattern.Contains(nameFilter));
+				return GetChildNameIsLikeExpression<TEntry>(LikePattern.NameContains(nameFilter));
 
 			case NameMatchMode.StartsWith:
-				return GetChildNameIsLikeExpression<TEntry>(LikePattern.StartsWith(nameFilter));
+				return GetChildNameIsLikeExpression<TEntry>(LikePattern.NameStartsWith(nameFilter));
 
 			case NameMatchMode.Words:
 				var words = textQuery.Words;
 
-				var exp = GetChildNameIsLikeExpression<TEntry>(LikePattern.Contains(words[0]));
+				var exp = GetChildNameIsLikeExpression<TEntry>(LikePattern.NameContains(words[0]));
 
 				foreach (var word in words.Skip(1).Take(10))
 				{
-					exp = exp.And(GetChildNameIsLikeExpression<TEntry>(LikePattern.Contains(word)));
+					exp = exp.And(GetChildNameIsLikeExpression<TEntry>(LikePattern.NameContains(word)));
 				}
 
 				return exp;
@@ -73,7 +74,7 @@ public static class SongLinkQueryableExtensions
 	private static Expression<Func<TEntry, bool>> GetChildNameIsLikeExpression<TEntry>(string pattern)
 		where TEntry : ISongLink
 	{
-		return m => m.Song.Names.Names.Any(n => SqlMethods.Like(n.Value, pattern, LikePattern.EscapeCharacter));
+		return m => m.Song.Names.Names.Any(n => SqlMethods.Like(n.SearchValue, pattern, LikePattern.EscapeCharacter));
 	}
 
 	/// <summary>
@@ -201,7 +202,8 @@ public static class SongLinkQueryableExtensions
 		if (string.IsNullOrEmpty(tagName))
 			return query;
 
-		return query.Where(s => s.Song.Tags.Usages.Any(t => t.Tag.Names.SortNames.English == tagName || t.Tag.Names.SortNames.Romaji == tagName || t.Tag.Names.SortNames.Japanese == tagName));
+		var name = NameSearchHelper.Normalize(tagName);
+		return query.Where(s => s.Song.Tags.Usages.Any(t => t.Tag.Names.Names.Any(n => n.SearchValue == name)));
 	}
 
 	public static IQueryable<T> WhereSongHasTag<T>(this IQueryable<T> query, int tagId)

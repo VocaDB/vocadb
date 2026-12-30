@@ -72,9 +72,8 @@ public static class SongQueryableExtensions
 		if (string.IsNullOrEmpty(tagName))
 			return query;
 
-		return query.Where(s => s.AllArtists.Any(a => a.Artist.Tags.Usages.Any(t =>
-			t.Tag.Names.SortNames.English == tagName || t.Tag.Names.SortNames.Romaji == tagName || t.Tag.Names.SortNames.Japanese == tagName
-		)));
+		var name = NameSearchHelper.Normalize(tagName);
+		return query.Where(s => s.AllArtists.Any(a => a.Artist.Tags.Usages.Any(t => t.Tag.Names.Names.Any(n => n.SearchValue == name))));
 	}
 
 	public static IQueryable<Song> WhereArtistHasType(this IQueryable<Song> query, ArtistType artistType)

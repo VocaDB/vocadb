@@ -17,10 +17,12 @@ public static class ArtistQueryableExtensions
 
 		if (textQuery.IsExact)
 		{
+			var (name, nameP, nameDashP) = NormalizeProducerNames(canonizedName);
+
 			return query.Where(m =>
-				m.Value == canonizedName ||
-				m.Value == $"{canonizedName}P" ||
-				m.Value == $"{canonizedName}-P"
+				m.SearchValue == name ||
+				m.SearchValue == nameP ||
+				m.SearchValue == nameDashP
 			);
 		}
 		else
@@ -28,6 +30,11 @@ public static class ArtistQueryableExtensions
 			return query.WhereEntryNameIs(textQuery);
 		}
 	}
+
+	private static (string Name, string NameP, string NameDashP) NormalizeProducerNames(string canonizedName) => (
+		NameSearchHelper.Normalize(canonizedName),
+		NameSearchHelper.Normalize($"{canonizedName}P"),
+		NameSearchHelper.Normalize($"{canonizedName}-P"));
 
 	public static IQueryable<ArtistName> WhereArtistTypeIn(this IQueryable<ArtistName> queryable, ArtistType[]? types)
 	{
@@ -150,10 +157,12 @@ public static class ArtistQueryableExtensions
 
 		if (textQuery.IsExact)
 		{
+			var (name, nameP, nameDashP) = NormalizeProducerNames(canonizedName);
+
 			return query.Where(m => m.Names.Names.Any(n =>
-				n.Value == canonizedName ||
-				n.Value == $"{canonizedName}P" ||
-				n.Value == $"{canonizedName}-P"
+				n.SearchValue == name ||
+				n.SearchValue == nameP ||
+				n.SearchValue == nameDashP
 			));
 		}
 		else

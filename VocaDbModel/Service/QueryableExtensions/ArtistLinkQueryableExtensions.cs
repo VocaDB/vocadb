@@ -1,5 +1,6 @@
 using VocaDb.Model.Domain.Artists;
 using VocaDb.Model.Domain.Globalization;
+using VocaDb.Model.Helpers;
 using VocaDb.Model.Service.Helpers;
 using VocaDb.Model.Service.Search.Artists;
 
@@ -34,19 +35,21 @@ public static class ArtistLinkQueryableExtensions
 
 		var nameFilter = textQuery.Query;
 
+		var name = NameSearchHelper.Normalize(nameFilter);
+
 		return textQuery.MatchMode switch
 		{
-			NameMatchMode.Exact => query.Where(m => m.Artist.Names.Names.Any(n => n.Value == nameFilter)),
-			NameMatchMode.Partial => query.WhereArtistNameIsLike(LikePattern.Contains(nameFilter)),
-			NameMatchMode.StartsWith => query.WhereArtistNameIsLike(LikePattern.StartsWith(nameFilter)),
-			NameMatchMode.Words => textQuery.Words.Take(FindHelpers.MaxSearchWords).Aggregate(query, (q, word) => q.WhereArtistNameIsLike(LikePattern.Contains(word))),
+			NameMatchMode.Exact => query.Where(m => m.Artist.Names.Names.Any(n => n.SearchValue == name)),
+			NameMatchMode.Partial => query.WhereArtistNameIsLike(LikePattern.NameContains(nameFilter)),
+			NameMatchMode.StartsWith => query.WhereArtistNameIsLike(LikePattern.NameStartsWith(nameFilter)),
+			NameMatchMode.Words => textQuery.Words.Take(FindHelpers.MaxSearchWords).Aggregate(query, (q, word) => q.WhereArtistNameIsLike(LikePattern.NameContains(word))),
 			_ => query,
 		};
 	}
 
 	private static IQueryable<T> WhereArtistNameIsLike<T>(this IQueryable<T> query, string pattern) where T : IArtistLink
 	{
-		return query.Where(m => m.Artist.Names.Names.Any(n => SqlMethods.Like(n.Value, pattern, LikePattern.EscapeCharacter)));
+		return query.Where(m => m.Artist.Names.Names.Any(n => SqlMethods.Like(n.SearchValue, pattern, LikePattern.EscapeCharacter)));
 	}
 
 	public static IQueryable<T> WhereArtistHasType<T>(this IQueryable<T> query, ArtistType artistType) where T : IArtistLink

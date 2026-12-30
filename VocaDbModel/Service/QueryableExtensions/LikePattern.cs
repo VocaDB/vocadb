@@ -1,3 +1,5 @@
+using VocaDb.Model.Helpers;
+
 namespace VocaDb.Model.Service.QueryableExtensions;
 
 /// <summary>
@@ -25,4 +27,14 @@ public static class LikePattern
 	public static string StartsWith(string text) => Escape(text) + "%";
 
 	public static string Contains(string text) => "%" + Escape(text) + "%";
+
+	/// <summary>
+	/// Like <see cref="StartsWith"/>, for a column normalized with <see cref="NameSearchHelper"/>.
+	/// </summary>
+	public static string NameStartsWith(string text) => StartsWith(NameSearchHelper.Normalize(text));
+
+	/// <summary>
+	/// Like <see cref="Contains"/>, for a column normalized with <see cref="NameSearchHelper"/>.
+	/// </summary>
+	public static string NameContains(string text) => Contains(NameSearchHelper.Normalize(text));
 }

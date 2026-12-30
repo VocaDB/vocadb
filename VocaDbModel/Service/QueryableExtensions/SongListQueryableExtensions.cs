@@ -1,4 +1,5 @@
 using VocaDb.Model.Domain.Songs;
+using VocaDb.Model.Helpers;
 using VocaDb.Model.Service.Helpers;
 using VocaDb.Model.Service.Search;
 
@@ -46,19 +47,21 @@ public static class SongListQueryableExtensions
 		if (textQuery == null || textQuery.IsEmpty)
 			return query;
 
+		var name = NameSearchHelper.Normalize(textQuery.Query);
+
 		return textQuery.MatchMode switch
 		{
-			NameMatchMode.StartsWith => query.WhereNameIsLike(LikePattern.StartsWith(textQuery.Query)),
-			NameMatchMode.Partial => query.WhereNameIsLike(LikePattern.Contains(textQuery.Query)),
-			NameMatchMode.Exact => query.Where(u => u.Name == textQuery.Query),
-			NameMatchMode.Words => textQuery.Words.Take(FindHelpers.MaxSearchWords).Aggregate(query, (q, word) => q.WhereNameIsLike(LikePattern.Contains(word))),
+			NameMatchMode.StartsWith => query.WhereNameIsLike(LikePattern.NameStartsWith(textQuery.Query)),
+			NameMatchMode.Partial => query.WhereNameIsLike(LikePattern.NameContains(textQuery.Query)),
+			NameMatchMode.Exact => query.Where(u => u.NameSearchValue == name),
+			NameMatchMode.Words => textQuery.Words.Take(FindHelpers.MaxSearchWords).Aggregate(query, (q, word) => q.WhereNameIsLike(LikePattern.NameContains(word))),
 			_ => query,
 		};
 	}
 
 	private static IQueryable<SongList> WhereNameIsLike(this IQueryable<SongList> query, string pattern)
 	{
-		return query.Where(list => SqlMethods.Like(list.Name, pattern, LikePattern.EscapeCharacter));
+		return query.Where(list => SqlMethods.Like(list.NameSearchValue, pattern, LikePattern.EscapeCharacter));
 	}
 }
 

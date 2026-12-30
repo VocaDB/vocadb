@@ -19,22 +19,23 @@ public static class LocalizedStringQueryableExtensions
 		switch (textQuery.MatchMode)
 		{
 			case NameMatchMode.Exact:
-				return query.Where(m => m.Value == nameFilter);
+				var name = NameSearchHelper.Normalize(nameFilter);
+				return query.Where(m => m.SearchValue == name);
 
 			case NameMatchMode.Partial:
-				var searchPattern = LikePattern.Contains(NameSearchHelper.Normalize(nameFilter));
+				var searchPattern = LikePattern.NameContains(nameFilter);
 				return query.Where(m => SqlMethods.Like(m.SearchValue, searchPattern, LikePattern.EscapeCharacter));
 
 			case NameMatchMode.StartsWith:
-				var pattern = LikePattern.StartsWith(nameFilter);
-				return query.Where(m => SqlMethods.Like(m.Value, pattern, LikePattern.EscapeCharacter));
+				var pattern = LikePattern.NameStartsWith(nameFilter);
+				return query.Where(m => SqlMethods.Like(m.SearchValue, pattern, LikePattern.EscapeCharacter));
 
 			case NameMatchMode.Words:
 				var words = textQuery.Words;
 
 				foreach (var word in words.Take(MaxSearchWords))
 				{
-					var wordPattern = LikePattern.Contains(NameSearchHelper.Normalize(word));
+					var wordPattern = LikePattern.NameContains(word);
 					query = query.Where(q => SqlMethods.Like(q.SearchValue, wordPattern, LikePattern.EscapeCharacter));
 				}
 

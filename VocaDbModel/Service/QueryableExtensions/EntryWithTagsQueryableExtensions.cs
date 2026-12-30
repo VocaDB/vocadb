@@ -1,5 +1,6 @@
 using VocaDb.Model.Domain;
 using VocaDb.Model.Domain.Tags;
+using VocaDb.Model.Helpers;
 
 namespace VocaDb.Model.Service.QueryableExtensions;
 
@@ -23,7 +24,8 @@ public static class EntryWithTagsQueryableExtensions
 		if (string.IsNullOrEmpty(tagName))
 			return query;
 
-		return query.Where(s => s.Tags.Usages.Any(t => t.Tag.Names.Names.Any(n => n.Value == tagName)));
+		var name = NameSearchHelper.Normalize(tagName);
+		return query.Where(s => s.Tags.Usages.Any(t => t.Tag.Names.Names.Any(n => n.SearchValue == name)));
 	}
 
 	public static IQueryable<TEntry> WhereHasTags<TEntry, TTagLink>(this IQueryable<TEntry> query, string[]? tagNames)

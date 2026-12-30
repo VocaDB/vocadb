@@ -44,7 +44,7 @@ public static class EntryWithNamesQueryableExtensions
 	/// Filters query by one or more tag names.
 	/// The tag has to match at least one of the names.
 	/// For empty list of names (or null) nothing is matched.
-	/// The name has to be exact match (case insensitive).
+	/// The name has to be exact match, ignoring case, kana type and width.
 	/// </summary>
 	/// <param name="query">Query to be filtered. Cannot be null.</param>
 	/// <param name="names">List of names to filter by. Can be null or empty, but in that case no tags will be matched.</param>
@@ -70,19 +70,20 @@ public static class EntryWithNamesQueryableExtensions
 		switch (textQuery.MatchMode)
 		{
 			case NameMatchMode.Exact:
-				return m => m.Names.Names.Any(n => n.Value == nameFilter);
+				var name = NameSearchHelper.Normalize(nameFilter);
+				return m => m.Names.Names.Any(n => n.SearchValue == name);
 
 			case NameMatchMode.Partial:
-				var searchPattern = LikePattern.Contains(NameSearchHelper.Normalize(nameFilter));
+				var searchPattern = LikePattern.NameContains(nameFilter);
 				return m => m.Names.Names.Any(n => SqlMethods.Like(n.SearchValue, searchPattern, LikePattern.EscapeCharacter));
 
 			case NameMatchMode.StartsWith:
-				var pattern = LikePattern.StartsWith(nameFilter);
-				return m => m.Names.Names.Any(n => SqlMethods.Like(n.Value, pattern, LikePattern.EscapeCharacter));
+				var pattern = LikePattern.NameStartsWith(nameFilter);
+				return m => m.Names.Names.Any(n => SqlMethods.Like(n.SearchValue, pattern, LikePattern.EscapeCharacter));
 
 			case NameMatchMode.Words:
 				var predicate = textQuery.Words
-					.Select(word => LikePattern.Contains(NameSearchHelper.Normalize(word)))
+					.Select(word => LikePattern.NameContains(word))
 					.Distinct()
 					.Aggregate(PredicateBuilder.True<TEntry>(), (nameExp, wordPattern) => nameExp.And(q => q.Names.Names.Any(n => SqlMethods.Like(n.SearchValue, wordPattern, LikePattern.EscapeCharacter))));
 				return predicate;

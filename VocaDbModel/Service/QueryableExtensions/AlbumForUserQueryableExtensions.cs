@@ -1,5 +1,6 @@
 using VocaDb.Model.Domain.Globalization;
 using VocaDb.Model.Domain.Users;
+using VocaDb.Model.Helpers;
 using VocaDb.Model.Service.Helpers;
 using VocaDb.Model.Service.Search;
 
@@ -77,19 +78,21 @@ public static class AlbumForUserQueryableExtensions
 
 		var nameFilter = textQuery.Query;
 
+		var name = NameSearchHelper.Normalize(nameFilter);
+
 		return textQuery.MatchMode switch
 		{
-			NameMatchMode.Exact => query.Where(m => m.Album.Names.Names.Any(n => n.Value == nameFilter)),
-			NameMatchMode.Partial => query.WhereAlbumNameIsLike(LikePattern.Contains(nameFilter)),
-			NameMatchMode.StartsWith => query.WhereAlbumNameIsLike(LikePattern.StartsWith(nameFilter)),
-			NameMatchMode.Words => textQuery.Words.Take(FindHelpers.MaxSearchWords).Aggregate(query, (q, word) => q.WhereAlbumNameIsLike(LikePattern.Contains(word))),
+			NameMatchMode.Exact => query.Where(m => m.Album.Names.Names.Any(n => n.SearchValue == name)),
+			NameMatchMode.Partial => query.WhereAlbumNameIsLike(LikePattern.NameContains(nameFilter)),
+			NameMatchMode.StartsWith => query.WhereAlbumNameIsLike(LikePattern.NameStartsWith(nameFilter)),
+			NameMatchMode.Words => textQuery.Words.Take(FindHelpers.MaxSearchWords).Aggregate(query, (q, word) => q.WhereAlbumNameIsLike(LikePattern.NameContains(word))),
 			_ => query,
 		};
 	}
 
 	private static IQueryable<AlbumForUser> WhereAlbumNameIsLike(this IQueryable<AlbumForUser> query, string pattern)
 	{
-		return query.Where(m => m.Album.Names.Names.Any(n => SqlMethods.Like(n.Value, pattern, LikePattern.EscapeCharacter)));
+		return query.Where(m => m.Album.Names.Names.Any(n => SqlMethods.Like(n.SearchValue, pattern, LikePattern.EscapeCharacter)));
 	}
 
 	public static IQueryable<AlbumForUser> WhereHasReleaseDate(this IQueryable<AlbumForUser> criteria)
