@@ -163,7 +163,7 @@ public class AddSearchValueToNames : Migration
 				chars[i] = (char)(c + 0x60);
 		}
 
-		return chars.Length > 255 ? new string(chars, 0, 255) : new string(chars);
+		return new string(chars, 0, Math.Min(chars.Length, 255)).TrimEnd(' ');
 	}
 
 	private static void AddParameter(IDbCommand command, string name, DbType type, object value, int size = 0)
