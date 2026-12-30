@@ -161,8 +161,14 @@ public class Tag :
 		{
 			ParamIs.NotNull(() => value);
 			_categoryName = value;
+			CategoryNameSearchValue = NameSearchHelper.Normalize(value);
 		}
 	}
+
+	/// <summary>
+	/// <see cref="CategoryName"/> normalized for searching (see <see cref="NameSearchHelper"/>).
+	/// </summary>
+	public virtual string? CategoryNameSearchValue { get; protected set; }
 
 	/// <summary>
 	/// List of child tags. Does not include deleted tags.
@@ -273,6 +279,11 @@ public class Tag :
 	public virtual EntryThumbMain? Thumb { get; set; }
 
 	public virtual TranslatedString TranslatedName => Names.SortNames;
+
+	/// <summary>
+	/// English name normalized for searching (see <see cref="NameSearchHelper"/>).
+	/// </summary>
+	public virtual string EnglishNameSearchValue => NameSearchHelper.Normalize(Names.SortNames.English);
 
 	public virtual ArchivedTagVersion CreateArchivedVersion(XDocument data, TagDiff diff, AgentLoginData author, EntryEditEvent reason, string notes)
 	{

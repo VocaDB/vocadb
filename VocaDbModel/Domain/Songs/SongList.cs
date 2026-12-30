@@ -164,8 +164,14 @@ public class SongList :
 		{
 			ParamIs.NotNullOrWhiteSpace(() => value);
 			_name = value;
+			NameSearchValue = NameSearchHelper.Normalize(value);
 		}
 	}
+
+	/// <summary>
+	/// <see cref="Name"/> normalized for searching (see <see cref="NameSearchHelper"/>).
+	/// </summary>
+	public virtual string? NameSearchValue { get; protected set; }
 
 	public virtual IEnumerable<SongInList> SongLinks => AllSongs.Where(s => !s.Song.Deleted);
 

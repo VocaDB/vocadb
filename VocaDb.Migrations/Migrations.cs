@@ -7,6 +7,64 @@ using FluentMigrator;
 
 namespace VocaDb.Migrations;
 
+[Migration(2026_12_28_0001, TransactionBehavior.None)]
+public class UpdateNameSearchColumnsAfterDeploy : Migration
+{
+	public override void Up()
+	{
+		foreach (var (table, _) in AddSearchValueToNames.Tables)
+			Execute.WithConnection((connection, transaction) => AddSearchValueToNames.FillSearchValues(connection, transaction, table));
+
+		foreach (var (table, column, searchColumn) in AddNameSearchColumns.Columns)
+			Execute.WithConnection((connection, transaction) => AddSearchValueToNames.FillSearchValues(connection, transaction, table, column, searchColumn));
+	}
+
+	public override void Down()
+	{
+	}
+}
+
+[Migration(2026_12_28_0000, TransactionBehavior.None)]
+public class AddNameSearchColumns : Migration
+{
+	internal static readonly (string Table, string Column, string SearchColumn)[] Columns =
+	[
+		(TableNames.Tags, "CategoryName", "CategoryNameSearchValue"),
+		(TableNames.Tags, "EnglishName", "EnglishNameSearchValue"),
+		(TableNames.SongLists, "Name", "NameSearchValue"),
+	];
+
+	public override void Up()
+	{
+		foreach (var (table, column, searchColumn) in Columns)
+		{
+			if (!Schema.Table(table).Column(searchColumn).Exists())
+				Create.Column(searchColumn).OnTable(table).AsCustom(AddSearchValueToNames.SearchValueType).Nullable();
+
+			Execute.WithConnection((connection, transaction) => AddSearchValueToNames.FillSearchValues(connection, transaction, table, column, searchColumn));
+		}
+
+		foreach (var (table, _) in AddSearchValueToNames.Tables)
+			Execute.WithConnection((connection, transaction) => AddSearchValueToNames.FillSearchValues(connection, transaction, table));
+
+		// The IX_*_SearchValue indexes start with the entry id, so they cannot be used to find a name.
+		foreach (var (table, entryColumn) in AddSearchValueToNames.Tables)
+		{
+			if (!Schema.Table(table).Index($"IX_{table}_SearchValueLookup").Exists())
+				Execute.Sql($"CREATE INDEX IX_{table}_SearchValueLookup ON {table} (SearchValue) INCLUDE ({entryColumn})");
+		}
+	}
+
+	public override void Down()
+	{
+		foreach (var (table, _) in AddSearchValueToNames.Tables)
+			Delete.Index($"IX_{table}_SearchValueLookup").OnTable(table);
+
+		foreach (var (table, _, searchColumn) in Columns)
+			Delete.Column(searchColumn).FromTable(table);
+	}
+}
+
 [Migration(2026_12_14_0000)]
 public class AddPictureRevisionConstraints : Migration
 {
@@ -125,7 +183,7 @@ public class UpdateSearchValuesAfterDeploy : Migration
 [Migration(2026_10_18_0000, TransactionBehavior.None)]
 public class AddSearchValueToNames : Migration
 {
-	private const string SearchValueType = "nvarchar(255) collate Latin1_General_100_BIN2";
+	internal const string SearchValueType = "nvarchar(255) collate Latin1_General_100_BIN2";
 	private const int BatchSize = 1000;
 
 	internal static readonly (string Table, string EntryColumn)[] Tables =
@@ -176,14 +234,15 @@ public class AddSearchValueToNames : Migration
 		command.Parameters.Add(parameter);
 	}
 
-	internal static void FillSearchValues(IDbConnection connection, IDbTransaction? transaction, string table)
+	internal static void FillSearchValues(IDbConnection connection, IDbTransaction? transaction, string table,
+		string column = "Value", string searchColumn = "SearchValue")
 	{
 		var names = new List<(int Id, string SearchValue)>();
 
 		using (var command = connection.CreateCommand())
 		{
 			command.Transaction = transaction;
-			command.CommandText = $"SELECT Id, Value, SearchValue FROM {table} ORDER BY Id";
+			command.CommandText = $"SELECT Id, {column}, {searchColumn} FROM {table} ORDER BY Id";
 
 			using var reader = command.ExecuteReader();
 			while (reader.Read())
@@ -208,7 +267,7 @@ public class AddSearchValueToNames : Migration
 			}
 
 			var values = string.Join(", ", batch.Select((_, i) => $"(@i{i}, @v{i})"));
-			command.CommandText = $"UPDATE n SET SearchValue = v.SearchValue FROM {table} n JOIN (VALUES {values}) v(Id, SearchValue) ON n.Id = v.Id";
+			command.CommandText = $"UPDATE n SET {searchColumn} = v.SearchValue FROM {table} n JOIN (VALUES {values}) v(Id, SearchValue) ON n.Id = v.Id";
 			command.ExecuteNonQuery();
 		}
 	}

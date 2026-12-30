@@ -14,6 +14,8 @@ public class TagMap : ClassMap<Tag>
 		Id(m => m.Id);
 
 		Map(m => m.CategoryName).Length(30).Not.Nullable();
+		Map(m => m.CategoryNameSearchValue).Length(255);
+		Map(m => m.EnglishNameSearchValue).Length(255).Access.ReadOnly();
 		Map(m => m.CreateDate).Not.Nullable();
 		Map(m => m.Deleted).Not.Nullable();
 		Map(m => m.HideFromSuggestions).Not.Nullable();
