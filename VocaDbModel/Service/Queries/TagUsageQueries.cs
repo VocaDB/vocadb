@@ -5,6 +5,7 @@ using VocaDb.Model.Domain;
 using VocaDb.Model.Domain.Security;
 using VocaDb.Model.Domain.Tags;
 using VocaDb.Model.Domain.Users;
+using VocaDb.Model.Helpers;
 using VocaDb.Model.Service.Helpers;
 using VocaDb.Model.Service.QueryableExtensions;
 using VocaDb.Model.Service.Translations;
@@ -76,7 +77,9 @@ public class TagUsageQueries
 			var tagsFromNames = await ctx.Query<Tag>().WhereHasName(translatedTagNames).VdbToListAsync();
 
 			// Figure out tags that don't exist yet (no ID and no matching name).
-			var newTagNames = translatedTagNames.Except(tagsFromNames.SelectMany(t => t.Names.AllValues), StringComparer.InvariantCultureIgnoreCase).ToArray();
+			var newTagNames = translatedTagNames
+				.ExceptBy(tagsFromNames.SelectMany(t => t.Names.AllValues).Select(NameSearchHelper.Normalize), NameSearchHelper.Normalize)
+				.ToArray();
 
 			var user = await ctx.OfType<User>().GetLoggedUserAsync(_permissionContext);
 			var tagFactory = new TagFactoryRepository(ctx.OfType<Tag>(), new AgentLoginData(user));

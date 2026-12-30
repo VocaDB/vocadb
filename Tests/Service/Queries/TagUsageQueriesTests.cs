@@ -115,6 +115,19 @@ public class TagUsageQueriesTests
 		tag.UsageCount.Should().Be(1, "Number of usages for tag");
 	}
 
+	[TestMethod]
+	[DataRow("ＴＥＣＨＮＯ")]
+	[DataRow("てくの")]
+	public async Task AddExistingTagByName_IgnoresCaseKanaAndWidth(string name)
+	{
+		_existingTag.CreateName("テクノ", ContentLanguageSelection.Japanese);
+
+		await AddSongTags(_entry.Id, Contract(name));
+
+		_entry.Tags.Tags.Should().Equal(_existingTag);
+		_repository.List<Tag>().Count.Should().Be(1, "No new tag was created");
+	}
+
 	/// <summary>
 	/// Add tag based on translated name
 	/// </summary>
