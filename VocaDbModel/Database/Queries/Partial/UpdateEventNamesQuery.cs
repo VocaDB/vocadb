@@ -36,7 +36,7 @@ public class UpdateEventNamesQuery
 	public void CheckDuplicateName(IDatabaseContext ctx, string[] names, int eventId)
 	{
 		var duplicateName = names
-			.GroupBy(n => n, new KanaAndCaseInsensitiveStringComparer())
+			.GroupBy(NameSearchHelper.Normalize)
 			.Where(n => n.Count() > 1)
 			.Select(n => n.First())
 			.FirstOrDefault();
@@ -47,8 +47,9 @@ public class UpdateEventNamesQuery
 			throw new DuplicateEventNameException(duplicateName, eventId);
 		}
 
+		var searchValues = names.Select(NameSearchHelper.Normalize).ToArray();
 		var duplicate = ctx.Query<EventName>()
-			.FirstOrDefault(e => e.Entry.Id != eventId && names.Contains(e.Value));
+			.FirstOrDefault(e => e.Entry.Id != eventId && searchValues.Contains(e.SearchValue));
 
 		if (duplicate != null)
 		{
@@ -76,6 +77,17 @@ public class UpdateEventNamesQuery
 	}
 
 #nullable enable
+	/// <summary>
+	/// Series names don't have to be unique, but event names do.
+	/// Of the names that are equal when normalized, only one is inherited, preferably one with a language.
+	/// </summary>
+	private static IEnumerable<ILocalizedString> RemoveDuplicates(IEnumerable<ILocalizedString> names)
+	{
+		return names
+			.GroupBy(n => NameSearchHelper.Normalize(n.Value))
+			.Select(g => g.FirstOrDefault(n => n.Language != ContentLanguageSelection.Unspecified) ?? g.First());
+	}
+
 	private IEnumerable<ILocalizedString> GetNames(
 		IDatabaseContext ctx,
 		IEntryWithReadOnlyIntId? seriesLink,
@@ -88,10 +100,10 @@ public class UpdateEventNamesQuery
 		var series = ctx.NullSafeLoad<ReleaseEventSeries>(seriesLink);
 
 		var names = series != null && !customName
-			? series.Names.Select(seriesName => new LocalizedStringContract(
+			? RemoveDuplicates(series.Names.Select(seriesName => new LocalizedStringContract(
 				value: series.GetEventName(seriesNumber, seriesSuffix, seriesName.Value),
 				language: seriesName.Language
-			))
+			)))
 			: nameContracts;
 
 		return names;

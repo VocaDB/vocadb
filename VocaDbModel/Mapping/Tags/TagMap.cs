@@ -15,7 +15,7 @@ public class TagMap : ClassMap<Tag>
 
 		Map(m => m.CategoryName).Length(30).Not.Nullable();
 		Map(m => m.CategoryNameSearchValue).Length(255);
-		Map(m => m.EnglishNameSearchValue).Length(255).Access.ReadOnly();
+		Map(m => m.EnglishNameSearchValue).Length(255).Unique().Access.ReadOnly();
 		Map(m => m.CreateDate).Not.Nullable();
 		Map(m => m.Deleted).Not.Nullable();
 		Map(m => m.HideFromSuggestions).Not.Nullable();
@@ -108,8 +108,8 @@ public class TagNameMap : ClassMap<TagName>
 		Id(m => m.Id);
 
 		Map(m => m.Language).Not.Nullable();
-		Map(m => m.Value).Length(255).Not.Nullable().Unique();
-		Map(m => m.SearchValue).Length(255);
+		Map(m => m.Value).Length(255).Not.Nullable();
+		Map(m => m.SearchValue).Length(255).Unique();
 
 		References(m => m.Entry).Column("[Tag]").Not.Nullable();
 	}

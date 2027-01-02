@@ -4,6 +4,9 @@ using VocaDb.Model.DataContracts;
 using VocaDb.Model.DataContracts.Tags;
 using VocaDb.Model.DataContracts.Users;
 using VocaDb.Model.Domain.Globalization;
+using VocaDb.Model.Domain.Security;
+using VocaDb.Model.Domain.Tags;
+using VocaDb.Model.Service.Exceptions;
 using VocaDb.Tests.TestSupport;
 using VocaDb.Web.Helpers;
 
@@ -117,5 +120,65 @@ public class TagQueriesDatabaseTests
 		result.Names.Length.Should().Be(2, "Number of names");
 		var name = result.Names[0];
 		name.Value.Should().Be("ロック", "Name value");
+	}
+
+	[TestMethod]
+	[TestCategory(TestCategories.Database)]
+	[DataRow("ROCK")]
+	[DataRow("ｒｏｃｋ")]
+	[DataRow("ろっく")]
+	public void Update_NameOfAnotherTag(string name)
+	{
+		var contract = new TagForEditForApiContract(Db.Tag, false, _userContext, thumbPersister: null);
+		contract.Names[0].Value = name;
+
+		Invoking(() => Update(contract)).Should().Throw<DuplicateTagNameException>();
+	}
+
+	[TestMethod]
+	[TestCategory(TestCategories.Database)]
+	[DataRow("ROCK")]
+	[DataRow("ろっく")]
+	public async Task Create_NameInUse(string name)
+	{
+		_userContext.GrantPermission(PermissionToken.ManageDatabase);
+
+		await _context.RunTestAsync(async repository =>
+		{
+			var queries = new TagQueries(
+				repository,
+				_userContext,
+				new FakeEntryLinkFactory(),
+				new InMemoryImagePersister(),
+				new InMemoryImagePersister(),
+				new FakeUserIconFactory(),
+				new EnumTranslations(),
+				new FakeObjectCache(),
+				new FakeDiscordWebhookNotifier()
+			);
+
+			await Awaiting(() => queries.Create(name)).Should().ThrowAsync<DuplicateTagNameException>();
+		});
+	}
+
+	/// <summary>
+	/// The unique index has the same rule as the check in <see cref="TagQueries"/>.
+	/// </summary>
+	[TestMethod]
+	[TestCategory(TestCategories.Database)]
+	[DataRow("Ｒｏｃｋ", false)]
+	[DataRow("ろっく", false)]
+	[DataRow("röck", true)]
+	public void UniqueIndex(string name, bool allowed)
+	{
+		_context.RunTest(repository =>
+		{
+			var save = () => repository.HandleTransaction(ctx => ctx.Save(new Tag(name)));
+
+			if (allowed)
+				save.Should().NotThrow();
+			else
+				save.Should().Throw<NHibernate.Exceptions.GenericADOException>();
+		});
 	}
 }

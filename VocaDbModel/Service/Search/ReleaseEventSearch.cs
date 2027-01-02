@@ -7,6 +7,8 @@ using VocaDb.Model.DataContracts.ReleaseEvents;
 using VocaDb.Model.Domain;
 using VocaDb.Model.Domain.Globalization;
 using VocaDb.Model.Domain.ReleaseEvents;
+using VocaDb.Model.Helpers;
+using VocaDb.Model.Service.QueryableExtensions;
 
 namespace VocaDb.Model.Service.Search;
 
@@ -27,9 +29,9 @@ public class ReleaseEventSearch
 		_querySource = querySource;
 	}
 
-	private ReleaseEventFindResultContract AttemptSeriesMatch(string seriesName, ReleaseEventSeries series, string query, ContentLanguagePreference languagePreference)
+	private ReleaseEventFindResultContract AttemptSeriesMatch(int seriesNameLength, ReleaseEventSeries series, string query, ContentLanguagePreference languagePreference)
 	{
-		var queryWithoutSeries = query.Remove(0, seriesName.Length).TrimStart();
+		var queryWithoutSeries = query.Remove(0, seriesNameLength).TrimStart();
 		var match = s_eventNumberRegex.Match(queryWithoutSeries);
 
 		if (!match.Success)
@@ -37,8 +39,9 @@ public class ReleaseEventSearch
 
 		var seriesNumber = Convert.ToInt32(match.Groups[1].Value);
 		var seriesSuffix = (match.Groups.Count >= 3 ? match.Groups[2].Value : string.Empty);
+		var lcSuffix = seriesSuffix.ToLowerInvariant();
 
-		var ev = Query<ReleaseEvent>().FirstOrDefault(e => e.Series != null && e.Series.Id == series.Id && e.SeriesNumber == seriesNumber && e.SeriesSuffix == seriesSuffix);
+		var ev = Query<ReleaseEvent>().FirstOrDefault(e => e.Series != null && e.Series.Id == series.Id && e.SeriesNumber == seriesNumber && e.SeriesSuffix.ToLowerInvariant() == lcSuffix);
 
 		if (ev != null)
 		{
@@ -57,21 +60,24 @@ public class ReleaseEventSearch
 
 		query = query.Trim().Normalize(NormalizationForm.FormKC);   // Replaces fullwidth characters with ASCII
 
+		// Normalizing changes characters but not their positions, because the query is in form KC already.
+		var name = NameSearchHelper.Normalize(query);
+
 		// Attempt to match exact name
-		var ev = Query<ReleaseEvent>().FirstOrDefault(e => e.Names.Names.Any(n => n.Value == query));
+		var ev = Query<ReleaseEvent>().FirstOrDefault(e => e.Names.Names.Any(n => n.SearchValue == name));
 
 		if (ev != null)
 			return new ReleaseEventFindResultContract(ev, languagePreference);
 
 		var startsWithMatches = Query<ReleaseEventSeries>()
-			.Where(s => s.Names.Names.Any(a => query.StartsWith(a.Value)))
+			.Where(s => s.Names.Names.Any(a => a.SearchValue != string.Empty && name.IndexOf(a.SearchValue) == 0))
 			.ToArray();
 
 		foreach (var startsWithMatch in startsWithMatches)
 		{
-			foreach (var alias in startsWithMatch.Names.Where(a => query.StartsWith(a.Value, StringComparison.InvariantCultureIgnoreCase)))
+			foreach (var alias in startsWithMatch.Names.Where(a => name.StartsWith(a.SearchValue, StringComparison.Ordinal)))
 			{
-				var result = AttemptSeriesMatch(alias.Value, startsWithMatch, query, languagePreference);
+				var result = AttemptSeriesMatch(alias.SearchValue.Length, startsWithMatch, query, languagePreference);
 
 				if (result != null)
 					return result;
@@ -82,15 +88,19 @@ public class ReleaseEventSearch
 
 		if (match.Success)
 		{
-			var seriesName = match.Groups[1].Value.Trim();
+			var seriesName = NameSearchHelper.Normalize(match.Groups[1].Value.Trim());
+			var seriesNamePattern = LikePattern.Contains(seriesName);
 			var seriesNumber = Convert.ToInt32(match.Groups[2].Value);
 			var seriesSuffix = (match.Groups.Count >= 4 ? match.Groups[3].Value : string.Empty);
+			var lcSuffix = seriesSuffix.ToLowerInvariant();
 
 			// Attempt to match series + series number
 			var results = Query<ReleaseEvent>()
 				.Where(e => e.SeriesNumber == seriesNumber
-					&& e.SeriesSuffix == seriesSuffix
-					&& (e.Series.Names.Names.Any(a => seriesName.StartsWith(a.Value) || a.Value.Contains(seriesName)))).ToArray();
+					&& e.SeriesSuffix.ToLowerInvariant() == lcSuffix
+					&& e.Series.Names.Names.Any(a => (a.SearchValue != string.Empty && seriesName.IndexOf(a.SearchValue) == 0)
+						|| SqlMethods.Like(a.SearchValue, seriesNamePattern, LikePattern.EscapeCharacter)))
+				.ToArray();
 
 			if (results.Length > 1)
 				return new ReleaseEventFindResultContract();
@@ -99,13 +109,20 @@ public class ReleaseEventSearch
 				return new ReleaseEventFindResultContract(results[0], languagePreference);
 
 			// Attempt to match just the series
-			var series = Query<ReleaseEventSeries>().FirstOrDefault(s => s.Names.Names.Any(a => seriesName.StartsWith(a.Value) || a.Value.Contains(seriesName)));
+			var series = Query<ReleaseEventSeries>()
+				.FirstOrDefault(s => s.Names.Names.Any(a => (a.SearchValue != string.Empty && seriesName.IndexOf(a.SearchValue) == 0)
+					|| SqlMethods.Like(a.SearchValue, seriesNamePattern, LikePattern.EscapeCharacter)));
 
 			if (series != null)
 				return new ReleaseEventFindResultContract(series, languagePreference, seriesNumber, seriesSuffix, query);
 		}
 
-		var events = Query<ReleaseEvent>().Where(e => e.Names.Names.Any(n => query.Contains(n.Value) || n.Value.Contains(query))).Take(2).ToArray();
+		var namePattern = LikePattern.Contains(name);
+		var events = Query<ReleaseEvent>()
+			.Where(e => !e.Deleted && e.Names.Names.Any(n => (n.SearchValue != string.Empty && name.IndexOf(n.SearchValue) >= 0)
+				|| SqlMethods.Like(n.SearchValue, namePattern, LikePattern.EscapeCharacter)))
+			.Take(2)
+			.ToArray();
 
 		if (events.Length != 1)
 		{

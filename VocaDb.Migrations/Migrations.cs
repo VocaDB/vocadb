@@ -7,6 +7,33 @@ using FluentMigrator;
 
 namespace VocaDb.Migrations;
 
+[Migration(2026_12_28_0002)]
+public class MoveUniqueNameIndexesToSearchValue : Migration
+{
+	public override void Up()
+	{
+		Execute.Sql($"CREATE UNIQUE INDEX IX_TagNames_SearchValueLookup ON {TableNames.TagNames} (SearchValue) INCLUDE (Tag) WITH (DROP_EXISTING = ON)");
+		Execute.Sql($"CREATE UNIQUE INDEX IX_EventNames_SearchValueLookup ON {TableNames.EventNames} (SearchValue) INCLUDE ([Event]) WITH (DROP_EXISTING = ON)");
+		Execute.Sql($"CREATE UNIQUE INDEX IX_Tags_EnglishNameSearchValue ON {TableNames.Tags} (EnglishNameSearchValue)");
+
+		// Still used for sorting.
+		Execute.Sql($"CREATE INDEX IX_TagNames_Value ON {TableNames.TagNames} (Value) WITH (DROP_EXISTING = ON)");
+		Execute.Sql($"CREATE INDEX IX_EventNames_Value ON {TableNames.EventNames} (Value) WITH (DROP_EXISTING = ON)");
+		Execute.Sql($"CREATE INDEX IX_Tags_EnglishName ON {TableNames.Tags} (EnglishName) WITH (DROP_EXISTING = ON)");
+	}
+
+	public override void Down()
+	{
+		Execute.Sql($"CREATE UNIQUE INDEX IX_TagNames_Value ON {TableNames.TagNames} (Value) WITH (DROP_EXISTING = ON)");
+		Execute.Sql($"CREATE UNIQUE INDEX IX_EventNames_Value ON {TableNames.EventNames} (Value) WITH (DROP_EXISTING = ON)");
+		Execute.Sql($"CREATE UNIQUE INDEX IX_Tags_EnglishName ON {TableNames.Tags} (EnglishName) WITH (DROP_EXISTING = ON)");
+
+		Execute.Sql($"CREATE INDEX IX_TagNames_SearchValueLookup ON {TableNames.TagNames} (SearchValue) INCLUDE (Tag) WITH (DROP_EXISTING = ON)");
+		Execute.Sql($"CREATE INDEX IX_EventNames_SearchValueLookup ON {TableNames.EventNames} (SearchValue) INCLUDE ([Event]) WITH (DROP_EXISTING = ON)");
+		Delete.Index("IX_Tags_EnglishNameSearchValue").OnTable(TableNames.Tags);
+	}
+}
+
 [Migration(2026_12_28_0001, TransactionBehavior.None)]
 public class UpdateNameSearchColumnsAfterDeploy : Migration
 {

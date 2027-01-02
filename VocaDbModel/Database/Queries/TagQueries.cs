@@ -221,11 +221,13 @@ public class TagQueries : QueriesBase<ITagRepository, Tag>
 
 		PermissionContext.VerifyManageDatabase();
 
+		var searchValue = NameSearchHelper.Normalize(name);
+
 		return await _repository.HandleTransactionAsync(async ctx =>
 		{
 			var duplicateName = await ctx.Query<TagName>()
+				.Where(t => t.SearchValue == searchValue)
 				.Select(t => t.Value)
-				.Where(t => t == name)
 				.VdbFirstOrDefaultAsync();
 
 			if (duplicateName != null)
@@ -853,11 +855,10 @@ public class TagQueries : QueriesBase<ITagRepository, Tag>
 		ParamIs.NotNull(() => tag);
 		ParamIs.NotNull(() => names);
 
-		var nameValues = names.Select(n => n.Value).ToArray();
-
 		// Verify no duplicates for this tag
-		var duplicateName = nameValues
-			.GroupBy(n => n, new KanaAndCaseInsensitiveStringComparer())
+		var duplicateName = names
+			.Select(n => n.Value)
+			.GroupBy(NameSearchHelper.Normalize)
 			.Where(n => n.Count() > 1)
 			.Select(n => n.First())
 			.FirstOrDefault();
@@ -865,8 +866,9 @@ public class TagQueries : QueriesBase<ITagRepository, Tag>
 		// Verify no duplicates for other tags
 		if (duplicateName == null)
 		{
+			var searchValues = names.Select(n => NameSearchHelper.Normalize(n.Value)).ToArray();
 			duplicateName = ctx.Query<TagName>()
-				.Where(t => t.Entry.Id != tag.Id && nameValues.Contains(t.Value))
+				.Where(t => t.Entry.Id != tag.Id && searchValues.Contains(t.SearchValue))
 				.Select(t => t.Value)
 				.FirstOrDefault();
 		}

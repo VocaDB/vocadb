@@ -78,8 +78,8 @@ public class EventNameMap : ClassMap<EventName>
 		Id(m => m.Id);
 
 		Map(m => m.Language).Not.Nullable();
-		Map(m => m.Value).Length(255).Not.Nullable().Unique();
-		Map(m => m.SearchValue).Length(255);
+		Map(m => m.Value).Length(255).Not.Nullable();
+		Map(m => m.SearchValue).Length(255).Unique();
 		References(m => m.Entry).Column("[Event]").Not.Nullable();
 	}
 }

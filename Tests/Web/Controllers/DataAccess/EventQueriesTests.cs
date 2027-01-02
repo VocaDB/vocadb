@@ -115,6 +115,36 @@ public class EventQueriesTests
 		result.Series.Should().BeNull("Series");
 	}
 
+	/// <summary>
+	/// Series names that are equal when normalized are inherited only once, because event names are unique.
+	/// </summary>
+	[TestMethod]
+	public async Task Create_SeriesWithEqualNames()
+	{
+		_series.CreateName("Ｍ３", ContentLanguageSelection.Unspecified);
+		_series.CreateName("⑨祭", ContentLanguageSelection.Unspecified);
+		_series.CreateName("9祭", ContentLanguageSelection.Japanese);
+		_repository.SaveNames(_series);
+
+		var contract = new ReleaseEventForEditForApiContract
+		{
+			Description = string.Empty,
+			Series = new ReleaseEventSeriesForApiContract(
+				_series,
+				ContentLanguagePreference.English,
+				_permissionContext,
+				ReleaseEventSeriesOptionalFields.None,
+				thumbPersister: null
+			),
+			SeriesNumber = 2014,
+			SeriesSuffix = string.Empty,
+		};
+
+		var result = await CallUpdate(contract);
+
+		result.Names.Select(n => n.Value).Should().Equal("M3 2014", "9祭 2014");
+	}
+
 	[TestMethod]
 	public async Task Create_WithSeriesAndSuffix()
 	{

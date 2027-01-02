@@ -10,6 +10,7 @@ using VocaDb.Model.Domain.Globalization;
 using VocaDb.Model.Domain.Security;
 using VocaDb.Model.Service.Exceptions;
 using VocaDb.Model.Service.Helpers;
+using VocaDb.Tests.TestData;
 using VocaDb.Tests.TestSupport;
 using VocaDb.Web.Code;
 using VocaDb.Web.Helpers;
@@ -119,6 +120,32 @@ public class EventQueriesDatabaseTests
 		contract.Names[0].Value = "Comiket 39";
 
 		await Awaiting(() => Update(contract)).Should().ThrowAsync<DuplicateEventNameException>();
+	}
+
+	[TestMethod]
+	[TestCategory(TestCategories.Database)]
+	[DataRow("COMIKET 39")]
+	[DataRow("Ｃｏｍｉｋｅｔ ３９")]
+	public async Task Update_NameOfAnotherEvent(string name)
+	{
+		var contract = new ReleaseEventForEditForApiContract(Db.ReleaseEvent, ContentLanguagePreference.Default, _userContext, allSeries: null!, thumbPersister: null);
+		contract.Names[0].Value = name;
+
+		await Awaiting(() => Update(contract)).Should().ThrowAsync<DuplicateEventNameException>();
+	}
+
+	/// <summary>
+	/// The unique index has the same rule as the check in <see cref="EventQueries"/>.
+	/// </summary>
+	[TestMethod]
+	[TestCategory(TestCategories.Database)]
+	public void UniqueIndex()
+	{
+		_context.RunTest(repository =>
+		{
+			Invoking(() => repository.HandleTransaction(ctx => ctx.Save(CreateEntry.ReleaseEvent("みく誕生祭"))))
+				.Should().Throw<NHibernate.Exceptions.GenericADOException>();
+		});
 	}
 
 	[TestMethod]
