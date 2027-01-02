@@ -18,9 +18,9 @@ public class UserCommentNotifier
 		if (userMatches.Count == 0)
 			return;
 
-		var userNames = userMatches.Cast<Match>().Select(m => m.Groups[1].Value).ToArray();
+		var userNames = userMatches.Cast<Match>().Select(m => m.Groups[1].Value.ToLowerInvariant()).ToArray();
 
-		var users = ctx.Query().Where(u => u.Active && userNames.Contains(u.Name)).ToArray();
+		var users = ctx.Query().Where(u => u.Active && userNames.Contains(u.NameLC)).ToArray();
 
 		if (!users.Any())
 			return;

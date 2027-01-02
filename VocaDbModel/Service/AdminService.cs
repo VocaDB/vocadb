@@ -231,7 +231,8 @@ public class AdminService : ServiceBase
 
 			if (excludeUsers.Any())
 			{
-				var usr = session.Query<User>().Where(u => excludeUsers.Contains(u.Name)).Select(u => u.Id).Distinct().ToArray();
+				var excludeNames = excludeUsers.Select(name => name.ToLowerInvariant()).ToArray();
+				var usr = session.Query<User>().Where(u => excludeNames.Contains(u.NameLC)).Select(u => u.Id).Distinct().ToArray();
 
 				q = q.Where(e => !usr.Contains(e.User.Id));
 			}

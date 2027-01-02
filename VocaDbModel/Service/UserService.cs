@@ -149,9 +149,11 @@ public class UserService : QueriesBase<IUserRepository, User>
 
 	public ServerOnlyUserWithPermissionsContract GetUserByName(string name, bool skipMessages)
 	{
+		var lc = name?.ToLowerInvariant();
+
 		return HandleQuery(session =>
 		{
-			var user = session.Query<User>().FirstOrDefault(u => u.Name.Equals(name));
+			var user = session.Query<User>().FirstOrDefault(u => u.NameLC == lc);
 
 			if (user == null)
 				return null;

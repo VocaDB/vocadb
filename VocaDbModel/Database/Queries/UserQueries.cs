@@ -290,11 +290,12 @@ public class UserQueries : QueriesBase<IUserRepository, User>
 			// Scan by Twitter account name and entry name.
 			var twitterUrl = !string.IsNullOrEmpty(user.Options.TwitterName) ? $"https://twitter.com/{user.Options.TwitterName}" : null;
 			var producerTypes = new[] { ArtistType.Producer, ArtistType.Animator, ArtistType.Illustrator };
+			var artistName = NameSearchHelper.Normalize(user.Name);
 
 			details.PossibleProducerAccount = session.Query<Artist>().Any(a =>
 				!a.Deleted
 				&& producerTypes.Contains(a.ArtistType)
-				&& (a.Names.Names.Any(n => n.Value == user.Name)
+				&& (a.Names.Names.Any(n => n.SearchValue == artistName)
 					|| (twitterUrl != null && a.WebLinks.Any(l => l.Url == twitterUrl)))
 				&& !a.OwnerUsers.Any());
 
@@ -312,9 +313,11 @@ public class UserQueries : QueriesBase<IUserRepository, User>
 		if (string.IsNullOrEmpty(name))
 			return null;
 
+		var lc = name.ToLowerInvariant();
+
 		return HandleQuery(ctx =>
 		{
-			var user = ctx.Query().FirstOrDefault(u => u.Name == name);
+			var user = ctx.Query().FirstOrDefault(u => u.NameLC == lc);
 
 			if (user is null)
 			{
@@ -439,12 +442,14 @@ public class UserQueries : QueriesBase<IUserRepository, User>
 					ArtistType.Illustrator
 				};
 
+				var artistName = NameSearchHelper.Normalize(user.Name);
+
 				contract.PossibleProducerAccount = ctx.Query<Artist>()
 					.Any(a =>
 						!a.Deleted &&
 						producerTypes.Contains(a.ArtistType) &&
 						(
-							a.Names.Names.Any(n => n.Value == user.Name) ||
+							a.Names.Names.Any(n => n.SearchValue == artistName) ||
 							(twitterUrl != null && a.WebLinks.Any(l => l.Url == twitterUrl))
 						) &&
 						!a.OwnerUsers.Any()
@@ -510,7 +515,8 @@ public class UserQueries : QueriesBase<IUserRepository, User>
 			throw new InvalidUserNameException(name);
 		}
 
-		var nameInUse = session.Query().Any(u => u.Name == name && u.Id != id);
+		var lc = name.ToLowerInvariant();
+		var nameInUse = session.Query().Any(u => u.NameLC == lc && u.Id != id);
 
 		if (nameInUse)
 		{
@@ -624,7 +630,7 @@ public class UserQueries : QueriesBase<IUserRepository, User>
 			}
 
 			// Attempt to find user by either lowercase username.
-			var user = ctx.Query().FirstOrDefault(u => u.Active && (u.NameLC == lc || (u.Options.EmailVerified && u.Email == name)));
+			var user = ctx.Query().FirstOrDefault(u => u.Active && (u.NameLC == lc || (u.Options.EmailVerified && u.Email.ToLowerInvariant() == lc)));
 
 			if (user == null)
 			{
@@ -931,8 +937,8 @@ public class UserQueries : QueriesBase<IUserRepository, User>
 			{
 				ValidateEmail(email);
 
-				var normalizedEmail = MailAddressNormalizer.Normalize(email);
-				existing = await ctx.Query().Where(u => u.NormalizedEmail == normalizedEmail).VdbFirstOrDefaultAsync();
+				var normalizedEmail = MailAddressNormalizer.Normalize(email).ToLowerInvariant();
+				existing = await ctx.Query().Where(u => u.NormalizedEmail.ToLowerInvariant() == normalizedEmail).VdbFirstOrDefaultAsync();
 
 				if (existing != null)
 					throw new UserEmailAlreadyExistsException();
@@ -1421,11 +1427,13 @@ public class UserQueries : QueriesBase<IUserRepository, User>
 		if (string.IsNullOrEmpty(name))
 			return null;
 
+		var lc = name.ToLowerInvariant();
+
 		return HandleQuery(session =>
 		{
 			var user = session
 				.Query()
-				.FirstOrDefault(u => u.Name == name);
+				.FirstOrDefault(u => u.NameLC == lc);
 
 			if (user == null)
 				return null;
@@ -1532,10 +1540,11 @@ public class UserQueries : QueriesBase<IUserRepository, User>
 		ParamIs.NotNullOrEmpty(() => email);
 
 		var lc = username.ToLowerInvariant();
+		var lcEmail = email.ToLowerInvariant();
 
 		await _repository.HandleTransactionAsync(async ctx =>
 		{
-			var user = await ctx.Query().Where(u => u.Active && u.NameLC.Equals(lc) && email.Equals(u.Email)).VdbFirstOrDefaultAsync();
+			var user = await ctx.Query().Where(u => u.Active && u.NameLC == lc && u.Email.ToLowerInvariant() == lcEmail).VdbFirstOrDefaultAsync();
 
 			if (user == null)
 			{
@@ -1682,9 +1691,11 @@ public class UserQueries : QueriesBase<IUserRepository, User>
 
 		PermissionContext.VerifyPermission(PermissionToken.EditProfile);
 
+		var receiverName = contract.Receiver.Name?.ToLowerInvariant();
+
 		return await _repository.HandleTransactionAsync(async session =>
 		{
-			var receiver = await session.Query().Where(u => u.Name.Equals(contract.Receiver.Name)).VdbFirstOrDefaultAsync();
+			var receiver = await session.Query().Where(u => u.NameLC == receiverName).VdbFirstOrDefaultAsync();
 
 			if (receiver == null)
 				throw new UserNotFoundException();
@@ -2076,8 +2087,8 @@ public class UserQueries : QueriesBase<IUserRepository, User>
 			{
 				ValidateEmail(email);
 
-				var normalizedEmail = MailAddressNormalizer.Normalize(email);
-				var existing = ctx.Query().FirstOrDefault(u => u.Active && u.Id != user.Id && u.NormalizedEmail == normalizedEmail);
+				var normalizedEmail = MailAddressNormalizer.Normalize(email).ToLowerInvariant();
+				var existing = ctx.Query().FirstOrDefault(u => u.Active && u.Id != user.Id && u.NormalizedEmail.ToLowerInvariant() == normalizedEmail);
 
 				if (existing != null)
 					throw new UserEmailAlreadyExistsException();
